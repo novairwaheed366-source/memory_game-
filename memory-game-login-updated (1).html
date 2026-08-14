@@ -1,0 +1,3562 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ذاكرة البطل - Memory Legend</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&family=Orbitron:wght@400;700;900&display=swap');
+
+  :root {
+    --bg1: #030811;
+    --bg2: #061019;
+    --accent: #2dd4ff;
+    --accent2: #7af5e8;
+    --accent3: #ffb020;
+    --gold: #ffd700;
+    --card-bg: #0a1622;
+    --card-front: #0f2030;
+    --text: #eaf6ff;
+    --glow: 0 0 20px #2dd4ff88, 0 0 40px #2dd4ff44;
+    --glow2: 0 0 20px #7af5e888, 0 0 40px #7af5e844;
+  }
+
+  .theme-neon {
+    --bg1: #000a1a;
+    --bg2: #001022;
+    --accent: #00ff88;
+    --accent2: #00ccff;
+    --accent3: #ff6600;
+    --card-bg: #001a2e;
+    --card-front: #002244;
+    --glow: 0 0 20px #00ff8888, 0 0 40px #00ff8844;
+    --glow2: 0 0 20px #00ccff88, 0 0 40px #00ccff44;
+  }
+
+  .theme-fire {
+    --bg1: #1a0000;
+    --bg2: #2a0500;
+    --accent: #ff4400;
+    --accent2: #ffaa00;
+    --accent3: #ff0066;
+    --card-bg: #2a0800;
+    --card-front: #3a0a00;
+    --glow: 0 0 20px #ff440088, 0 0 40px #ff440044;
+    --glow2: 0 0 20px #ffaa0088, 0 0 40px #ffaa0044;
+  }
+
+  .theme-ocean {
+    --bg1: #00050f;
+    --bg2: #000a1a;
+    --accent: #0066ff;
+    --accent2: #00ffcc;
+    --accent3: #aa00ff;
+    --card-bg: #000d20;
+    --card-front: #001033;
+    --glow: 0 0 20px #0066ff88, 0 0 40px #0066ff44;
+    --glow2: 0 0 20px #00ffcc88, 0 0 40px #00ffcc44;
+  }
+
+  .theme-galaxy {
+    --bg1: #050010;
+    --bg2: #080018;
+    --accent: #cc00ff;
+    --accent2: #ff66cc;
+    --accent3: #66ffcc;
+    --card-bg: #0a0020;
+    --card-front: #12002e;
+    --glow: 0 0 20px #cc00ff88, 0 0 40px #cc00ff44;
+    --glow2: 0 0 20px #ff66cc88, 0 0 40px #ff66cc44;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Tajawal', sans-serif;
+    background: linear-gradient(135deg, var(--bg1) 0%, var(--bg2) 50%, #041018 100%);
+    min-height: 100vh;
+    color: var(--text);
+    overflow-x: hidden;
+    transition: all 0.5s ease;
+  }
+
+  /* Particle Canvas */
+  #particles { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+
+  /* Auth Screen */
+  #auth-screen {
+    position: fixed; inset: 0; z-index: 1000;
+    display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(ellipse at top, #071019 0%, #000000 100%);
+  }
+
+  .auth-box {
+    background: linear-gradient(145deg, rgba(9,17,26,0.96), rgba(3,7,12,0.98));
+    border: 1.5px solid rgba(45,212,255,0.5);
+    border-radius: 24px;
+    padding: 40px;
+    width: 380px;
+    max-width: 95vw;
+    box-shadow: var(--glow), inset 0 0 30px rgba(45,212,255,0.04);
+    animation: authPulse 3.4s ease-in-out infinite;
+    text-align: center;
+  }
+
+  @keyframes authPulse {
+    0%,100% { box-shadow: var(--glow), inset 0 0 30px rgba(45,212,255,0.04); }
+    50% { box-shadow: 0 0 40px rgba(45,212,255,0.55), 0 0 80px rgba(45,212,255,0.22), inset 0 0 30px rgba(45,212,255,0.08); }
+  }
+
+  .auth-logo {
+    font-family: 'Orbitron', monospace;
+    font-size: 28px;
+    font-weight: 900;
+    background: linear-gradient(90deg, var(--accent), var(--accent2), var(--accent3));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 8px;
+    animation: logoShine 2s infinite;
+  }
+
+  @keyframes logoShine {
+    0% { filter: brightness(1); }
+    50% { filter: brightness(1.4); }
+    100% { filter: brightness(1); }
+  }
+
+  .auth-subtitle { color: var(--accent2); font-size: 14px; margin-bottom: 30px; opacity: 0.8; }
+
+  .auth-input {
+    width: 100%; padding: 14px 18px; margin-bottom: 16px;
+    background: rgba(45,212,255,0.07); border: 1.5px solid rgba(45,212,255,0.3);
+    border-radius: 12px; color: var(--text); font-size: 16px; font-family: 'Tajawal', sans-serif;
+    outline: none; transition: border-color .35s cubic-bezier(.4,0,.2,1), box-shadow .35s cubic-bezier(.4,0,.2,1), background .35s ease;
+    text-align: right;
+  }
+
+  .auth-input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 16px rgba(45,212,255,0.35);
+    background: rgba(45,212,255,0.11);
+  }
+
+  .auth-btn {
+    width: 100%; padding: 14px; border: none; border-radius: 12px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #001018; font-size: 18px; font-weight: 900; font-family: 'Tajawal', sans-serif;
+    cursor: pointer; transition: transform .3s cubic-bezier(.4,0,.2,1), box-shadow .3s cubic-bezier(.4,0,.2,1); margin-bottom: 10px;
+    letter-spacing: 1px;
+    box-shadow: 0 4px 20px rgba(45,212,255,0.35);
+  }
+
+  .auth-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 30px rgba(45,212,255,0.55); }
+  .auth-btn:active { transform: translateY(0); }
+
+  .auth-switch { color: var(--accent2); cursor: pointer; font-size: 14px; text-decoration: underline; margin-top: 5px; }
+
+  /* ===== Verification Code Login ===== */
+  .code-title { font-size: 16px; font-weight: 900; color: var(--text); margin-bottom: 6px; }
+  .code-sub { font-size: 12.5px; color: var(--accent2); opacity: 0.85; margin-bottom: 22px; line-height: 1.6; }
+
+  .code-row { display: flex; gap: 12px; justify-content: center; margin-bottom: 18px; direction: ltr; }
+  .code-row.shake { animation: codeShake .5s cubic-bezier(.4,0,.2,1); }
+  @keyframes codeShake {
+    0%,100% { transform: translateX(0); }
+    20% { transform: translateX(-8px); }
+    40% { transform: translateX(7px); }
+    60% { transform: translateX(-5px); }
+    80% { transform: translateX(4px); }
+  }
+
+  .code-node {
+    position: relative; width: 56px; height: 56px;
+    background: rgba(45,212,255,0.05);
+    border: 1.5px solid rgba(45,212,255,0.22);
+    border-radius: 16px;
+    transition: border-color .35s cubic-bezier(.4,0,.2,1), background .35s cubic-bezier(.4,0,.2,1), box-shadow .35s cubic-bezier(.4,0,.2,1), transform .35s cubic-bezier(.34,1.56,.64,1);
+  }
+  .code-node:focus-within { border-color: var(--accent2); box-shadow: 0 0 16px rgba(122,245,232,0.35); transform: translateY(-2px); }
+  .code-row.error .code-node { border-color: rgba(255,80,80,0.6); background: rgba(255,80,80,0.08); }
+  .code-node.has-value { animation: codePop .4s cubic-bezier(.34,1.56,.64,1); }
+  @keyframes codePop {
+    0% { transform: scale(.85); }
+    60% { transform: scale(1.08); }
+    100% { transform: scale(1); }
+  }
+
+  .code-node svg.trace { position: absolute; inset: -1px; width: calc(100% + 2px); height: calc(100% + 2px); pointer-events: none; }
+  .code-trace-rect { fill: none; stroke: transparent; stroke-width: 2; }
+  .code-node.has-value .code-trace-rect {
+    stroke: var(--accent2);
+    stroke-dasharray: 100; stroke-dashoffset: 100;
+    filter: drop-shadow(0 0 6px rgba(122,245,232,0.75));
+    animation: codeDraw .65s cubic-bezier(.65,0,.35,1) forwards;
+  }
+  .code-row.error .code-trace-rect { stroke: #ff5050 !important; filter: drop-shadow(0 0 5px rgba(255,80,80,0.6)) !important; }
+  @keyframes codeDraw { to { stroke-dashoffset: 0; } }
+
+  .code-input {
+    position: relative; z-index: 1; width: 100%; height: 100%;
+    background: transparent; border: none; outline: none;
+    text-align: center; font-size: 21px; font-weight: 900; text-transform: uppercase;
+    color: var(--text); font-family: 'Orbitron', monospace;
+    caret-color: var(--accent2);
+  }
+
+  .code-error { min-height: 16px; opacity: 0; color: #ff6b6b; font-size: 12.5px; font-weight: 700; margin-bottom: 8px; transition: opacity .3s cubic-bezier(.4,0,.2,1); }
+  .code-error.visible { opacity: 1; }
+
+  .code-demo { font-size: 12px; color: rgba(234,246,255,0.5); margin-bottom: 4px; }
+  .code-demo strong { color: var(--accent2); letter-spacing: 3px; }
+
+  /* ===== Verify Sequence Stage ===== */
+  .verify-title { font-size: 16px; font-weight: 900; color: var(--text); margin-bottom: 24px; opacity: 0.9; }
+  .verify-stage { position: relative; width: 100%; height: 190px; margin: 0 auto; }
+
+  .verify-shape {
+    position: absolute; inset: 0;
+    transition: transform .95s cubic-bezier(.65,0,.35,1), opacity .7s cubic-bezier(.4,0,.2,1);
+  }
+  .verify-shape.collapsing { transform: rotate(340deg) scale(.1); opacity: 0; }
+
+  .verify-node {
+    position: absolute; top: 50%; left: 50%; width: 52px; height: 52px; margin: -26px 0 0 -26px;
+    background: rgba(122,245,232,0.06); border: 1.5px solid rgba(122,245,232,0.4);
+    border-radius: 14px; display: flex; align-items: center; justify-content: center;
+    font-size: 18px; font-weight: 900; color: var(--text); font-family: 'Orbitron', monospace;
+    box-shadow: 0 0 16px rgba(122,245,232,0.2);
+    transform: translate(-95px, 0);
+    transition: transform .7s cubic-bezier(.65,0,.35,1);
+  }
+  .verify-node[data-i="1"] { transform: translate(-31px, 0); }
+  .verify-node[data-i="2"] { transform: translate(33px, 0); }
+  .verify-node[data-i="3"] { transform: translate(97px, 0); }
+
+  .verify-shape.grid .verify-node[data-i="0"] { transform: translate(-38px, -38px); }
+  .verify-shape.grid .verify-node[data-i="1"] { transform: translate(38px, -38px); }
+  .verify-shape.grid .verify-node[data-i="2"] { transform: translate(38px, 38px); }
+  .verify-shape.grid .verify-node[data-i="3"] { transform: translate(-38px, 38px); }
+
+  .verify-lines { position: absolute; top: 50%; left: 50%; width: 200px; height: 200px; margin: -100px 0 0 -100px; overflow: visible; pointer-events: none; }
+  .verify-lines rect {
+    fill: none; stroke: var(--accent2); stroke-width: 2;
+    stroke-dasharray: 100; stroke-dashoffset: 100;
+    filter: drop-shadow(0 0 6px rgba(122,245,232,0.6));
+  }
+  .verify-shape.lines-on .verify-lines rect { animation: codeDraw .6s cubic-bezier(.65,0,.35,1) forwards; }
+
+  .verify-success {
+    position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    opacity: 0; transform: scale(.6); pointer-events: none;
+    transition: opacity .55s cubic-bezier(.34,1.56,.64,1), transform .55s cubic-bezier(.34,1.56,.64,1);
+  }
+  .verify-success.show { opacity: 1; transform: scale(1); pointer-events: auto; }
+
+  .success-check-wrap {
+    width: 74px; height: 74px; border-radius: 20px; margin-bottom: 14px;
+    background: rgba(122,245,232,0.08); border: 1.5px solid rgba(122,245,232,0.5);
+    box-shadow: 0 0 22px rgba(122,245,232,0.35);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .success-check { width: 42px; height: 42px; }
+  .success-check-circle { fill: none; stroke: var(--accent2); stroke-width: 2.5; stroke-dasharray: 100; stroke-dashoffset: 100; }
+  .success-check-mark { fill: none; stroke: var(--accent2); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 100; stroke-dashoffset: 100; }
+  .verify-success.show .success-check-circle { animation: codeDraw .5s cubic-bezier(.4,0,.2,1) .1s forwards; }
+  .verify-success.show .success-check-mark { animation: codeDraw .45s cubic-bezier(.4,0,.2,1) .5s forwards; }
+
+  .success-title { font-size: 17px; font-weight: 900; color: var(--accent2); margin-bottom: 4px; opacity: 0; transform: translateY(6px); transition: opacity .5s ease .55s, transform .5s ease .55s; }
+  .success-sub { font-size: 12.5px; color: rgba(234,246,255,0.6); margin-bottom: 18px; opacity: 0; transform: translateY(6px); transition: opacity .5s ease .68s, transform .5s ease .68s; }
+  .verify-success.show .success-title, .verify-success.show .success-sub { opacity: 1; transform: translateY(0); }
+
+  .continue-btn {
+    padding: 12px 30px; border: none; border-radius: 12px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #001018; font-size: 15px; font-weight: 900; font-family: 'Tajawal', sans-serif;
+    cursor: pointer; letter-spacing: .5px;
+    box-shadow: 0 4px 20px rgba(122,245,232,0.35);
+    opacity: 0; transform: translateY(6px) scale(.92);
+    transition: opacity .5s ease .85s, transform .5s cubic-bezier(.34,1.56,.64,1) .85s;
+  }
+  .verify-success.show .continue-btn { opacity: 1; transform: translateY(0) scale(1); }
+  .continue-btn:hover { transform: translateY(-2px) scale(1.03); box-shadow: 0 6px 26px rgba(122,245,232,0.5); }
+
+  /* Main Game */
+  #game-screen { display: none; min-height: 100vh; position: relative; z-index: 1; }
+
+  /* Header */
+  .header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 20px;
+    background: linear-gradient(90deg, rgba(4,9,14,0.95), rgba(6,14,22,0.95));
+    border-bottom: 2px solid var(--accent);
+    box-shadow: 0 2px 20px rgba(45,212,255,0.3);
+    flex-wrap: wrap; gap: 8px;
+    position: sticky; top: 0; z-index: 100;
+  }
+
+  .header-logo {
+    font-family: 'Orbitron', monospace;
+    font-size: 18px; font-weight: 900;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  }
+
+  .header-stats { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+
+  .stat-badge {
+    background: rgba(45,212,255,0.15); border: 1px solid rgba(45,212,255,0.4);
+    border-radius: 20px; padding: 6px 14px; font-size: 13px; font-weight: 700;
+    display: flex; align-items: center; gap: 6px;
+  }
+
+  .stat-badge .icon { font-size: 16px; }
+
+  .header-actions { display: flex; gap: 8px; align-items: center; }
+
+  .icon-btn {
+    background: rgba(45,212,255,0.15); border: 1px solid rgba(45,212,255,0.4);
+    border-radius: 10px; padding: 8px 12px; cursor: pointer; font-size: 16px;
+    transition: all 0.3s; color: var(--text);
+  }
+
+  .icon-btn:hover { background: rgba(45,212,255,0.3); box-shadow: var(--glow); transform: scale(1.05); }
+
+  /* Theme Switcher */
+  #theme-panel {
+    position: fixed; top: 70px; left: 20px; z-index: 500;
+    background: rgba(4,9,14,0.97); border: 2px solid var(--accent);
+    border-radius: 16px; padding: 16px; display: none; min-width: 180px;
+    box-shadow: var(--glow);
+  }
+
+  .theme-title { font-size: 13px; color: var(--accent2); margin-bottom: 10px; font-weight: 700; }
+
+  .theme-options { display: flex; flex-direction: column; gap: 8px; }
+
+  .theme-opt {
+    padding: 8px 14px; border-radius: 10px; cursor: pointer; font-size: 14px; font-weight: 700;
+    border: 1.5px solid transparent; transition: all 0.3s;
+    display: flex; align-items: center; gap: 8px;
+  }
+
+  .theme-opt:hover { border-color: var(--accent); background: rgba(45,212,255,0.15); }
+  .theme-opt.active { border-color: var(--accent); background: rgba(45,212,255,0.25); }
+
+  .theme-dot { width: 14px; height: 14px; border-radius: 50%; }
+
+  /* Navigation Tabs */
+  .nav-tabs {
+    display: flex; gap: 4px; padding: 12px 16px;
+    background: rgba(4,9,14,0.8);
+    border-bottom: 1px solid rgba(45,212,255,0.2);
+    overflow-x: auto;
+  }
+
+  .nav-tab {
+    padding: 8px 16px; border-radius: 20px; cursor: pointer; font-size: 14px; font-weight: 700;
+    border: 1.5px solid rgba(45,212,255,0.3); background: transparent;
+    color: var(--text); transition: all 0.3s; white-space: nowrap; font-family: 'Tajawal', sans-serif;
+  }
+
+  .nav-tab.active {
+    background: linear-gradient(135deg, var(--accent), var(--accent3));
+    border-color: transparent; box-shadow: var(--glow); color: #fff;
+  }
+
+  .nav-tab:hover:not(.active) { background: rgba(45,212,255,0.15); border-color: var(--accent); }
+
+  /* Panels */
+  .panel { display: none; padding: 16px; }
+  .panel.active { display: block; }
+
+  /* Player Info Bar */
+  .player-bar {
+    background: linear-gradient(135deg, rgba(6,12,18,0.9), rgba(10,0,25,0.9));
+    border: 1px solid rgba(45,212,255,0.3); border-radius: 16px;
+    padding: 14px 18px; margin-bottom: 16px;
+    display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+  }
+
+  .player-avatar {
+    width: 54px; height: 54px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--accent3));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; font-weight: 900; border: 2px solid var(--accent2);
+    box-shadow: var(--glow); flex-shrink: 0;
+  }
+
+  .player-info { flex: 1; min-width: 120px; }
+  .player-name { font-size: 18px; font-weight: 900; color: var(--accent2); }
+  .player-rank { font-size: 12px; color: var(--accent); font-weight: 700; }
+
+  .xp-bar-wrap { flex: 2; min-width: 150px; }
+  .xp-label { font-size: 12px; color: var(--accent2); margin-bottom: 4px; }
+  .xp-bar { height: 8px; background: rgba(45,212,255,0.2); border-radius: 10px; overflow: hidden; }
+  .xp-fill {
+    height: 100%; border-radius: 10px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    transition: width 0.5s ease;
+    box-shadow: 0 0 10px var(--accent);
+  }
+
+  .coins-display {
+    display: flex; align-items: center; gap: 6px;
+    background: rgba(255,215,0,0.1); border: 1px solid rgba(255,215,0,0.4);
+    border-radius: 20px; padding: 6px 14px; font-weight: 700; font-size: 14px; color: var(--gold);
+  }
+
+  /* Mode Cards */
+  .modes-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; margin-bottom: 16px; }
+
+  .mode-card {
+    background: linear-gradient(145deg, rgba(6,14,22,0.9), rgba(4,10,16,0.9));
+    border: 1.5px solid rgba(45,212,255,0.3); border-radius: 16px;
+    padding: 16px 12px; text-align: center; cursor: pointer;
+    transition: all 0.3s;
+  }
+
+  .mode-card:hover, .mode-card.selected {
+    border-color: var(--accent);
+    box-shadow: var(--glow);
+    transform: translateY(-3px);
+    background: linear-gradient(145deg, rgba(10,30,42,0.9), rgba(6,14,22,0.9));
+  }
+
+  .mode-icon { font-size: 32px; margin-bottom: 8px; display: block; }
+  .mode-name { font-size: 14px; font-weight: 900; color: var(--accent2); margin-bottom: 4px; }
+  .mode-desc { font-size: 11px; color: rgba(222,240,255,0.6); line-height: 1.4; }
+
+  /* Level Selector */
+  .level-section { margin-bottom: 16px; }
+  .section-title {
+    font-size: 16px; font-weight: 900; color: var(--accent);
+    margin-bottom: 10px; display: flex; align-items: center; gap: 8px;
+  }
+
+  .levels-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(55px, 1fr)); gap: 8px; max-height: 200px; overflow-y: auto; }
+
+  .level-btn {
+    aspect-ratio: 1; border-radius: 12px; border: 1.5px solid rgba(45,212,255,0.3);
+    background: rgba(6,14,22,0.6); cursor: pointer; font-size: 14px; font-weight: 900;
+    color: var(--text); transition: all 0.3s; position: relative; font-family: 'Tajawal', sans-serif;
+  }
+
+  .level-btn:hover { border-color: var(--accent); box-shadow: var(--glow); }
+  .level-btn.completed { border-color: var(--gold); background: rgba(255,215,0,0.1); color: var(--gold); }
+  .level-btn.locked { opacity: 0.4; cursor: not-allowed; }
+  .level-btn.current { border-color: var(--accent2); background: rgba(0,234,255,0.15); box-shadow: var(--glow2); }
+
+  .level-stars { position: absolute; bottom: 2px; left: 50%; transform: translateX(-50%); font-size: 8px; white-space: nowrap; }
+
+  /* Start Button */
+  .start-btn {
+    width: 100%; padding: 16px; border: none; border-radius: 16px;
+    background: linear-gradient(135deg, var(--accent), var(--accent3), var(--accent2));
+    color: #fff; font-size: 20px; font-weight: 900; font-family: 'Tajawal', sans-serif;
+    cursor: pointer; transition: all 0.3s; letter-spacing: 1px;
+    box-shadow: 0 4px 30px rgba(45,212,255,0.5);
+    animation: startPulse 2s infinite;
+  }
+
+  @keyframes startPulse {
+    0%,100% { box-shadow: 0 4px 30px rgba(45,212,255,0.5); }
+    50% { box-shadow: 0 4px 50px rgba(45,212,255,0.8), 0 0 30px rgba(0,234,255,0.4); }
+  }
+
+  .start-btn:hover { transform: translateY(-3px); }
+
+  /* Game Board */
+  #board-screen {
+    display: none; position: fixed; inset: 0; z-index: 200;
+    background: radial-gradient(ellipse at center, var(--bg2) 0%, var(--bg1) 100%);
+  }
+
+  #board-screen.active { display: block; }
+
+  /* شريط علوي شفاف يطفو فوق البطاقات */
+  .game-hud {
+    position: absolute; top: 0; left: 0; right: 0; z-index: 10;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 8px 12px;
+    background: linear-gradient(180deg, rgba(3,7,12,0.92) 0%, transparent 100%);
+    flex-wrap: wrap; gap: 4px;
+    pointer-events: none;
+  }
+
+  .game-hud button { pointer-events: all; }
+
+  .hud-stat {
+    background: rgba(0,0,0,0.5); border: 1px solid rgba(45,212,255,0.4);
+    border-radius: 20px; padding: 4px 10px; font-size: 12px; font-weight: 700;
+    display: flex; align-items: center; gap: 4px; backdrop-filter: blur(6px);
+  }
+
+  .hud-stat .val { color: var(--accent2); font-family: 'Orbitron', monospace; }
+
+  /* شريط التايمر رفيع في أعلى الشاشة */
+  .timer-bar-wrap {
+    position: absolute; top: 0; left: 0; right: 0; height: 4px; z-index: 11;
+  }
+  .timer-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent2), var(--accent));
+    transition: width 0.1s linear;
+    box-shadow: 0 0 8px var(--accent);
+  }
+
+  /* البطاقات تملأ كل الشاشة */
+  .cards-grid {
+    position: absolute; inset: 0;
+    display: grid;
+    padding: 48px 8px 8px 8px;
+    gap: 6px;
+    align-content: center;
+    justify-content: center;
+    justify-items: center;
+    align-items: center;
+  }
+
+  /* ========== CARD 3D ========== */
+  .card-wrap {
+    perspective: 800px; cursor: pointer;
+    transition: transform 0.15s ease;
+  }
+  .card-wrap:hover .card:not(.flipped):not(.matched) {
+    transform: rotateY(8deg) rotateX(-4deg) scale(1.06);
+    filter: drop-shadow(0 8px 24px rgba(45,212,255,0.5));
+  }
+
+  .card {
+    width: 100%; height: 100%;
+    transform-style: preserve-3d;
+    transition: transform 0.55s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    position: relative; border-radius: 16px;
+  }
+
+  .card.flipped { transform: rotateY(180deg); }
+
+  .card.matched {
+    transform: rotateY(180deg);
+    animation: matchPop 0.7s forwards;
+  }
+
+  @keyframes matchPop {
+    0%   { transform: rotateY(180deg) scale(1); }
+    25%  { transform: rotateY(180deg) scale(1.2) rotate(3deg); }
+    50%  { transform: rotateY(180deg) scale(1.1) rotate(-2deg); }
+    75%  { transform: rotateY(180deg) scale(1.05); }
+    100% { transform: rotateY(180deg) scale(1); }
+  }
+
+  .card.wrong-shake {
+    animation: wrongShake 0.5s ease;
+  }
+  @keyframes wrongShake {
+    0%,100% { transform: rotateY(180deg) translateX(0); }
+    20% { transform: translateX(-8px) rotateZ(-3deg); }
+    40% { transform: translateX(8px) rotateZ(3deg); }
+    60% { transform: translateX(-5px); }
+    80% { transform: translateX(5px); }
+  }
+
+  .card-face {
+    position: absolute; inset: 0; border-radius: 16px;
+    backface-visibility: hidden; display: flex; align-items: center; justify-content: center;
+    border: 2px solid rgba(45,212,255,0.3);
+    overflow: hidden;
+  }
+
+  /* ظهر البطاقة */
+  .card-back {
+    background: linear-gradient(135deg, #12003a 0%, #05001a 50%, #1a005a 100%);
+    border-color: rgba(45,212,255,0.5);
+    flex-direction: column;
+    box-shadow: inset 0 0 20px rgba(45,212,255,0.1), 0 4px 15px rgba(0,0,0,0.4);
+  }
+
+  .card-back::before {
+    content: '';
+    position: absolute; inset: 3px;
+    border-radius: 13px;
+    border: 1px solid rgba(45,212,255,0.2);
+  }
+
+  .card-back-pattern {
+    position: absolute; inset: 0; opacity: 0.12;
+    background:
+      repeating-linear-gradient(45deg, var(--accent) 0px, transparent 1px, transparent 14px),
+      repeating-linear-gradient(-45deg, var(--accent2) 0px, transparent 1px, transparent 14px);
+  }
+
+  .card-back-logo {
+    font-size: 26px; z-index: 1;
+    animation: cardSpin 6s linear infinite;
+    filter: drop-shadow(0 0 8px var(--accent));
+  }
+  @keyframes cardSpin { to { transform: rotate(360deg); } }
+
+  /* وجه البطاقة */
+  .card-front {
+    transform: rotateY(180deg);
+    flex-direction: column; gap: 3px;
+    border-color: rgba(45,212,255,0.4);
+  }
+
+  /* ألوان مختلفة لكل مجموعة */
+  .card-front.group-0 { background: linear-gradient(145deg, #1a0040, #0d0025, #250050); border-color: #2dd4ff44; }
+  .card-front.group-1 { background: linear-gradient(145deg, #002040, #001025, #003060); border-color: #00eaff44; }
+  .card-front.group-2 { background: linear-gradient(145deg, #400010, #250008, #5a0018); border-color: #ff2d7844; }
+  .card-front.group-3 { background: linear-gradient(145deg, #002a00, #001500, #004000); border-color: #00ff8844; }
+  .card-front.group-4 { background: linear-gradient(145deg, #302000, #1a1000, #4a3000); border-color: #ffd70044; }
+
+  /* تأثير الـ glow لكل مجموعة */
+  .card-front.group-0.matched-card { box-shadow: 0 0 25px #2dd4ff, inset 0 0 15px rgba(45,212,255,0.15); border-color: #2dd4ff; }
+  .card-front.group-1.matched-card { box-shadow: 0 0 25px #00eaff, inset 0 0 15px rgba(0,234,255,0.15); border-color: #00eaff; }
+  .card-front.group-2.matched-card { box-shadow: 0 0 25px #ff2d78, inset 0 0 15px rgba(255,45,120,0.15); border-color: #ff2d78; }
+  .card-front.group-3.matched-card { box-shadow: 0 0 25px #00ff88, inset 0 0 15px rgba(0,255,136,0.15); border-color: #00ff88; }
+  .card-front.group-4.matched-card { box-shadow: 0 0 25px #ffd700, inset 0 0 15px rgba(255,215,0,0.15); border-color: #ffd700; }
+
+  .card-emoji {
+    font-size: 36px;
+    filter: drop-shadow(0 2px 8px rgba(0,0,0,0.5));
+    transition: transform 0.3s;
+    display: block;
+  }
+  .card-front:hover .card-emoji { transform: scale(1.1); }
+  .card-label { font-size: 9px; color: rgba(255,255,255,0.5); font-weight: 700; }
+
+  /* تأثير الـ glow عند الهوفر */
+  .card-wrap:hover .card:not(.flipped):not(.matched) .card-back {
+    border-color: var(--accent);
+    box-shadow: 0 0 20px rgba(45,212,255,0.4), inset 0 0 15px rgba(45,212,255,0.08);
+  }
+
+  /* Power-ups Bar */
+  /* القدرات الخاصة - كونر أسفل يمين، شفافة */
+  .powerups-bar {
+    position: absolute; bottom: 10px; right: 10px; z-index: 10;
+    display: flex; gap: 6px; flex-direction: column; align-items: flex-end;
+  }
+
+  .powerup-btn {
+    background: rgba(0,0,0,0.65); border: 1.5px solid rgba(45,212,255,0.5);
+    border-radius: 20px; padding: 6px 12px; cursor: pointer; font-size: 11px; font-weight: 700;
+    color: var(--text); transition: all 0.3s; display: flex; align-items: center; gap: 5px;
+    font-family: 'Tajawal', sans-serif; backdrop-filter: blur(8px);
+    white-space: nowrap;
+  }
+
+  .powerup-btn:hover { background: rgba(45,212,255,0.4); box-shadow: var(--glow); transform: scale(1.05); }
+  .powerup-btn .cost { color: var(--gold); font-size: 10px; }
+  .powerup-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+
+  /* Overlay Win/Lose */
+  .game-overlay {
+    position: fixed; inset: 0; z-index: 9999; display: none;
+    align-items: center; justify-content: center;
+    background: rgba(3,7,12,0.92); backdrop-filter: blur(10px);
+  }
+
+  .game-overlay.active { display: flex; }
+
+  .result-box {
+    background: linear-gradient(145deg, rgba(6,14,22,0.98), rgba(4,9,14,0.98));
+    border: 2px solid var(--accent); border-radius: 24px;
+    padding: 36px 28px; text-align: center; max-width: 340px; width: 90%;
+    animation: resultPop 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    box-shadow: var(--glow), 0 20px 60px rgba(0,0,0,0.5);
+  }
+
+  @keyframes resultPop {
+    0% { transform: scale(0.5); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  .result-emoji { font-size: 64px; margin-bottom: 12px; animation: bounce 0.6s infinite alternate; }
+  @keyframes bounce { 0% { transform: translateY(0); } 100% { transform: translateY(-12px); } }
+
+  .result-title { font-size: 30px; font-weight: 900; margin-bottom: 8px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  }
+
+  .result-stats { display: flex; gap: 12px; justify-content: center; margin: 16px 0; flex-wrap: wrap; }
+  .result-stat { background: rgba(45,212,255,0.1); border: 1px solid rgba(45,212,255,0.3);
+    border-radius: 12px; padding: 10px 16px; font-size: 13px; font-weight: 700; }
+  .result-stat .rs-val { font-size: 20px; font-weight: 900; color: var(--accent2); display: block; }
+
+  .result-btns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 16px; }
+
+  .res-btn {
+    padding: 10px 20px; border: none; border-radius: 12px; cursor: pointer;
+    font-size: 14px; font-weight: 900; font-family: 'Tajawal', sans-serif; transition: all 0.3s;
+  }
+
+  .res-btn.primary { background: linear-gradient(135deg, var(--accent), var(--accent3)); color: #fff; box-shadow: var(--glow); }
+  .res-btn.secondary { background: rgba(45,212,255,0.2); border: 1.5px solid var(--accent); color: var(--text); }
+  .res-btn:hover { transform: translateY(-2px); }
+
+  /* Online Panel */
+  .online-players { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+
+  .player-row {
+    background: rgba(6,14,22,0.7); border: 1px solid rgba(45,212,255,0.2);
+    border-radius: 12px; padding: 10px 14px; display: flex; align-items: center; gap: 10px;
+    transition: all 0.3s;
+  }
+
+  .player-row:hover { border-color: var(--accent); box-shadow: var(--glow); }
+
+  .online-dot { width: 8px; height: 8px; border-radius: 50%; background: #00ff88; box-shadow: 0 0 6px #00ff88; flex-shrink: 0; }
+
+  .pr-name { font-weight: 900; flex: 1; }
+  .pr-level { font-size: 12px; color: var(--accent2); }
+  .pr-rank { font-size: 11px; color: var(--accent); background: rgba(45,212,255,0.15); padding: 2px 8px; border-radius: 10px; }
+
+  .pr-actions { display: flex; gap: 6px; }
+  .pr-btn {
+    padding: 5px 10px; border: 1px solid rgba(45,212,255,0.4); border-radius: 8px;
+    background: transparent; color: var(--text); cursor: pointer; font-size: 12px;
+    font-family: 'Tajawal', sans-serif; transition: all 0.3s;
+  }
+  .pr-btn:hover { background: rgba(45,212,255,0.2); border-color: var(--accent); }
+
+  /* Chat */
+  .chat-box {
+    background: rgba(4,9,14,0.8); border: 1.5px solid rgba(45,212,255,0.3);
+    border-radius: 16px; height: 220px; overflow-y: auto; padding: 12px;
+    margin-bottom: 10px; display: flex; flex-direction: column; gap: 8px;
+  }
+
+  .chat-msg { display: flex; gap: 8px; align-items: flex-start; }
+  .chat-msg.me { flex-direction: row-reverse; }
+
+  .chat-avatar { width: 30px; height: 30px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--accent3));
+    display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 900; flex-shrink: 0; }
+
+  .chat-bubble { background: rgba(8,18,26,0.8); border: 1px solid rgba(45,212,255,0.2);
+    border-radius: 12px; padding: 8px 12px; max-width: 75%; font-size: 13px; }
+
+  .chat-msg.me .chat-bubble { background: rgba(45,212,255,0.2); border-color: rgba(45,212,255,0.5); }
+
+  .chat-sender { font-size: 10px; color: var(--accent2); font-weight: 700; margin-bottom: 2px; }
+
+  .chat-input-row { display: flex; gap: 8px; }
+
+  .chat-input {
+    flex: 1; padding: 10px 14px; background: rgba(45,212,255,0.1);
+    border: 1.5px solid rgba(45,212,255,0.3); border-radius: 12px;
+    color: var(--text); font-size: 14px; outline: none; font-family: 'Tajawal', sans-serif;
+    text-align: right;
+  }
+
+  .chat-input:focus { border-color: var(--accent); }
+
+  .chat-send {
+    padding: 10px 16px; background: linear-gradient(135deg, var(--accent), var(--accent3));
+    border: none; border-radius: 12px; color: #fff; cursor: pointer; font-size: 16px;
+    transition: all 0.3s;
+  }
+
+  .chat-send:hover { box-shadow: var(--glow); }
+
+  /* Store */
+  .store-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }
+
+  .store-item {
+    background: linear-gradient(145deg, rgba(6,14,22,0.9), rgba(4,10,16,0.9));
+    border: 1.5px solid rgba(45,212,255,0.3); border-radius: 16px;
+    padding: 16px 10px; text-align: center; transition: all 0.3s;
+  }
+
+  .store-item:hover { border-color: var(--accent); box-shadow: var(--glow); transform: translateY(-3px); }
+
+  .store-icon { font-size: 40px; margin-bottom: 8px; display: block; }
+  .store-name { font-size: 13px; font-weight: 900; color: var(--accent2); margin-bottom: 4px; }
+  .store-desc { font-size: 11px; color: rgba(222,240,255,0.6); margin-bottom: 10px; line-height: 1.4; }
+
+  .buy-btn {
+    padding: 7px 14px; border: none; border-radius: 10px;
+    background: linear-gradient(135deg, var(--gold), #ff8800);
+    color: #000; font-size: 12px; font-weight: 900; cursor: pointer;
+    transition: all 0.3s; font-family: 'Tajawal', sans-serif;
+  }
+
+  .buy-btn:hover { transform: scale(1.05); box-shadow: 0 0 12px rgba(255,215,0,0.5); }
+  .buy-btn.owned { background: linear-gradient(135deg, #00ff88, #00cc66); }
+  .buy-btn:disabled { opacity: 0.5; cursor: not-allowed; background: #444; }
+
+  /* Leaderboard */
+  .leaderboard-list { display: flex; flex-direction: column; gap: 8px; }
+
+  .lb-row {
+    background: rgba(6,14,22,0.7); border: 1px solid rgba(45,212,255,0.2);
+    border-radius: 12px; padding: 10px 16px; display: flex; align-items: center; gap: 12px;
+  }
+
+  .lb-rank { font-size: 18px; font-weight: 900; min-width: 30px; }
+  .lb-rank.gold { color: var(--gold); }
+  .lb-rank.silver { color: #ccc; }
+  .lb-rank.bronze { color: #cd7f32; }
+
+  .lb-name { flex: 1; font-weight: 700; }
+  .lb-score { font-family: 'Orbitron', monospace; font-size: 14px; color: var(--accent2); }
+  .lb-level { font-size: 11px; color: var(--accent); background: rgba(45,212,255,0.15); padding: 2px 8px; border-radius: 10px; }
+
+  /* Daily wheel */
+  .wheel-wrap { display: flex; flex-direction: column; align-items: center; padding: 20px; gap: 16px; }
+
+  #spin-wheel {
+    width: 260px; height: 260px; border-radius: 50%;
+    border: 4px solid var(--accent); position: relative; transition: transform 4s cubic-bezier(0.17, 0.67, 0.12, 0.99);
+    box-shadow: var(--glow), 0 0 60px rgba(45,212,255,0.3);
+    background: conic-gradient(
+      #2dd4ff 0deg 45deg,
+      #ff2d78 45deg 90deg,
+      #00eaff 90deg 135deg,
+      #ffd700 135deg 180deg,
+      #00ff88 180deg 225deg,
+      #ff6600 225deg 270deg,
+      #aa00ff 270deg 315deg,
+      #ff0066 315deg 360deg
+    );
+  }
+
+  .wheel-center {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
+    width: 50px; height: 50px; border-radius: 50%;
+    background: var(--bg1); border: 3px solid var(--accent2);
+    display: flex; align-items: center; justify-content: center; font-size: 20px;
+    z-index: 2;
+  }
+
+  .wheel-pointer {
+    width: 0; height: 0;
+    border-left: 12px solid transparent; border-right: 12px solid transparent;
+    border-bottom: 28px solid var(--accent3);
+    position: absolute; top: -20px; left: 50%; transform: translateX(-50%);
+    filter: drop-shadow(0 0 6px var(--accent3));
+  }
+
+  .spin-btn {
+    padding: 14px 40px; border: none; border-radius: 16px;
+    background: linear-gradient(135deg, var(--accent), var(--accent3));
+    color: #fff; font-size: 18px; font-weight: 900; cursor: pointer;
+    font-family: 'Tajawal', sans-serif; box-shadow: var(--glow); transition: all 0.3s;
+  }
+
+  .spin-btn:hover { transform: scale(1.05); }
+  .spin-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  /* Achievements */
+  .ach-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; }
+
+  .ach-item {
+    background: rgba(6,14,22,0.7); border: 1.5px solid rgba(45,212,255,0.2);
+    border-radius: 14px; padding: 14px 10px; text-align: center; transition: all 0.3s;
+  }
+
+  .ach-item.unlocked { border-color: var(--gold); background: rgba(255,215,0,0.08); }
+  .ach-icon { font-size: 32px; margin-bottom: 6px; display: block; }
+  .ach-name { font-size: 12px; font-weight: 900; margin-bottom: 3px; }
+  .ach-desc { font-size: 10px; color: rgba(222,240,255,0.5); }
+  .ach-item.locked { opacity: 0.5; filter: grayscale(1); }
+
+  /* Toast */
+  #toast-container { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 9999; display: flex; flex-direction: column; gap: 8px; align-items: center; pointer-events: none; }
+
+  .toast {
+    background: linear-gradient(135deg, rgba(6,14,22,0.98), rgba(4,10,16,0.98));
+    border: 1.5px solid var(--accent); border-radius: 16px;
+    padding: 12px 24px; font-size: 14px; font-weight: 700; color: var(--text);
+    box-shadow: var(--glow); animation: toastIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    max-width: 80vw; text-align: center;
+  }
+
+  @keyframes toastIn {
+    0% { transform: translateY(20px); opacity: 0; }
+    100% { transform: translateY(0); opacity: 1; }
+  }
+
+  /* Combo Display */
+  #combo-display {
+    position: fixed; top: 30%; left: 50%; transform: translate(-50%, -50%);
+    z-index: 300; pointer-events: none; text-align: center;
+  }
+
+  .combo-text {
+    font-family: 'Orbitron', monospace; font-size: 48px; font-weight: 900;
+    color: var(--gold); text-shadow: 0 0 20px var(--gold), 0 0 40px rgba(255,215,0,0.5);
+    animation: comboPop 1s forwards;
+  }
+
+  @keyframes comboPop {
+    0% { transform: scale(0.5); opacity: 0; }
+    30% { transform: scale(1.3); opacity: 1; }
+    70% { transform: scale(1); opacity: 1; }
+    100% { transform: scale(0.8) translateY(-30px); opacity: 0; }
+  }
+
+  /* 1v1 Mode */
+  .pvp-bars { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
+  .pvp-player-bar { flex: 1; min-width: 120px; background: rgba(6,14,22,0.7); border: 1.5px solid rgba(45,212,255,0.3); border-radius: 12px; padding: 10px 14px; }
+  .pvp-player-bar.active-turn { border-color: var(--accent2); box-shadow: var(--glow2); }
+  .pvp-name { font-size: 14px; font-weight: 900; margin-bottom: 4px; }
+  .pvp-score { font-size: 24px; font-weight: 900; color: var(--accent2); font-family: 'Orbitron', monospace; }
+
+  /* Mission Panel */
+  .missions-list { display: flex; flex-direction: column; gap: 10px; }
+
+  .mission-item {
+    background: rgba(6,14,22,0.7); border: 1px solid rgba(45,212,255,0.2);
+    border-radius: 12px; padding: 12px 16px;
+  }
+
+  .mission-top { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .mission-icon { font-size: 20px; }
+  .mission-title { font-weight: 900; flex: 1; }
+  .mission-reward { color: var(--gold); font-size: 13px; font-weight: 700; }
+  .mission-bar { height: 6px; background: rgba(45,212,255,0.2); border-radius: 10px; overflow: hidden; }
+  .mission-fill { height: 100%; border-radius: 10px; background: linear-gradient(90deg, var(--accent), var(--accent2)); transition: width 0.5s; }
+  .mission-progress { font-size: 11px; color: var(--accent2); margin-top: 4px; }
+
+  /* Stats */
+  .stats-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; margin-bottom: 16px; }
+  .stat-card {
+    background: linear-gradient(145deg, rgba(6,14,22,0.9), rgba(4,10,16,0.9));
+    border: 1.5px solid rgba(45,212,255,0.25); border-radius: 14px;
+    padding: 14px 10px; text-align: center;
+  }
+  .stat-card .sc-icon { font-size: 28px; margin-bottom: 6px; }
+  .stat-card .sc-val { font-size: 22px; font-weight: 900; color: var(--accent2); font-family: 'Orbitron', monospace; }
+  .stat-card .sc-label { font-size: 11px; color: rgba(222,240,255,0.6); margin-top: 3px; }
+  .accuracy-bar { height: 10px; background: rgba(45,212,255,0.15); border-radius: 10px; overflow: hidden; margin-top: 6px; }
+  .accuracy-fill { height: 100%; border-radius: 10px; background: linear-gradient(90deg, #00ff88, #00eaff); }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: rgba(4,9,14,0.5); }
+  ::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 10px; }
+
+  /* Responsive */
+  @media (max-width: 500px) {
+    .header { padding: 8px 12px; }
+    .auth-box { padding: 28px 20px; }
+    .card-emoji { font-size: 26px; }
+    .modes-grid { grid-template-columns: repeat(3, 1fr); }
+  }
+
+
+  /* ====== خريطة العالم ====== */
+  .world-map-wrap { position: relative; user-select: none; }
+  .world-svg { width: 100%; max-width: 600px; display: block; margin: 0 auto; }
+  .region-card {
+    background: linear-gradient(145deg, rgba(6,14,22,0.95), rgba(4,9,14,0.95));
+    border: 2px solid var(--accent); border-radius: 18px;
+    padding: 16px; margin-bottom: 12px; cursor: pointer;
+    transition: all 0.3s; position: relative; overflow: hidden;
+  }
+  .region-card::before {
+    content: ''; position: absolute; inset: 0; opacity: 0;
+    background: linear-gradient(135deg, var(--accent), transparent);
+    transition: opacity 0.3s;
+  }
+  .region-card:hover::before { opacity: 0.08; }
+  .region-card:hover { transform: translateY(-3px); box-shadow: var(--glow); }
+  .region-card.locked { opacity: 0.5; border-color: rgba(45,212,255,0.2); cursor: not-allowed; filter: grayscale(0.6); }
+  .region-card.current { border-color: var(--accent2); box-shadow: var(--glow2); }
+  .region-header { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .region-icon { font-size: 36px; }
+  .region-name { font-size: 17px; font-weight: 900; color: var(--accent2); }
+  .region-levels { font-size: 12px; color: rgba(222,240,255,0.5); }
+  .region-progress-bar { height: 6px; background: rgba(45,212,255,0.15); border-radius: 10px; overflow: hidden; }
+  .region-progress-fill { height: 100%; border-radius: 10px; background: linear-gradient(90deg, var(--accent), var(--accent2)); transition: width 0.5s; }
+  .region-reward { font-size: 12px; color: var(--gold); font-weight: 700; margin-top: 6px; }
+  .unlock-badge {
+    position: absolute; top: 10px; left: 10px;
+    background: var(--accent3); color: #fff; font-size: 10px; font-weight: 900;
+    padding: 3px 8px; border-radius: 8px;
+  }
+
+  /* ====== السيزون ====== */
+  .season-header {
+    background: linear-gradient(135deg, rgba(8,18,26,0.95), rgba(4,10,16,0.95));
+    border: 2px solid var(--accent); border-radius: 18px;
+    padding: 20px; margin-bottom: 16px; text-align: center;
+    position: relative; overflow: hidden;
+  }
+  .season-title { font-size: 24px; font-weight: 900; background: linear-gradient(90deg, var(--accent), var(--accent2), var(--accent3)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+  .season-timer { font-size: 14px; color: var(--accent2); margin-top: 6px; font-family: 'Orbitron', monospace; }
+  .season-track { display: flex; flex-direction: column; gap: 8px; }
+  .season-reward-row {
+    background: rgba(6,12,18,0.8); border: 1px solid rgba(45,212,255,0.2);
+    border-radius: 12px; padding: 10px 14px; display: flex; align-items: center; gap: 10px;
+    transition: all 0.3s;
+  }
+  .season-reward-row.claimed { border-color: var(--gold); background: rgba(255,215,0,0.06); }
+  .season-reward-row.available { border-color: var(--accent2); box-shadow: var(--glow2); }
+  .sr-xp { font-size: 11px; color: var(--accent); min-width: 60px; font-weight: 700; font-family: 'Orbitron', monospace; }
+  .sr-reward { flex: 1; font-size: 13px; font-weight: 700; }
+  .sr-icon { font-size: 24px; }
+  .sr-status { font-size: 11px; padding: 3px 8px; border-radius: 8px; font-weight: 700; }
+  .sr-status.done { background: rgba(255,215,0,0.2); color: var(--gold); }
+  .sr-status.avail { background: rgba(0,234,255,0.2); color: var(--accent2); cursor: pointer; }
+  .sr-status.locked { background: rgba(255,255,255,0.05); color: rgba(255,255,255,0.3); }
+
+  /* ====== التورنمنت ====== */
+  .tournament-header {
+    background: linear-gradient(135deg, rgba(60,0,20,0.95), rgba(20,4,4,0.95));
+    border: 2px solid var(--accent3); border-radius: 18px;
+    padding: 16px; margin-bottom: 14px; text-align: center;
+  }
+  .tournament-title { font-size: 20px; font-weight: 900; color: var(--accent3); }
+  .tournament-prize { font-size: 14px; color: var(--gold); margin-top: 4px; }
+  .tournament-timer { font-size: 13px; color: rgba(222,240,255,0.6); margin-top: 6px; font-family: 'Orbitron', monospace; }
+  .tournament-entry {
+    background: rgba(6,14,22,0.7); border: 1px solid rgba(255,45,120,0.3);
+    border-radius: 12px; padding: 10px 14px; display: flex; align-items: center; gap: 10px;
+    margin-bottom: 8px; transition: all 0.3s;
+  }
+  .tournament-entry.me { border-color: var(--accent2); background: rgba(0,234,255,0.06); }
+  .te-rank { font-size: 18px; font-weight: 900; min-width: 32px; }
+  .te-name { flex: 1; font-weight: 700; }
+  .te-score { font-family: 'Orbitron', monospace; font-size: 13px; color: var(--accent2); }
+  .te-prize { font-size: 12px; color: var(--gold); }
+
+  /* ====== الذكاء الاصطناعي ====== */
+  .ai-panel { padding: 4px; }
+  .ai-header {
+    background: linear-gradient(135deg, rgba(0,20,40,0.95), rgba(0,8,20,0.95));
+    border: 2px solid var(--accent2); border-radius: 18px;
+    padding: 20px; margin-bottom: 16px; text-align: center;
+  }
+  .ai-title { font-size: 22px; font-weight: 900; color: var(--accent2); margin-bottom: 8px; }
+  .ai-desc { font-size: 13px; color: rgba(222,240,255,0.6); line-height: 1.6; }
+  .ai-stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+  .ai-stat { background: rgba(0,20,40,0.7); border: 1px solid rgba(0,234,255,0.2); border-radius: 12px; padding: 12px; text-align: center; }
+  .ai-stat-val { font-size: 22px; font-weight: 900; color: var(--accent2); font-family: 'Orbitron', monospace; }
+  .ai-stat-label { font-size: 11px; color: rgba(222,240,255,0.5); margin-top: 3px; }
+  .ai-difficulty { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+  .diff-btn {
+    flex: 1; min-width: 70px; padding: 10px 6px; border: 1.5px solid rgba(0,234,255,0.3);
+    border-radius: 12px; background: transparent; color: var(--text);
+    cursor: pointer; font-size: 13px; font-weight: 700; transition: all 0.3s;
+    font-family: 'Tajawal', sans-serif; text-align: center;
+  }
+  .diff-btn.selected { background: rgba(0,234,255,0.2); border-color: var(--accent2); box-shadow: var(--glow2); }
+  .ai-hint-box {
+    background: rgba(0,20,40,0.8); border: 1.5px solid rgba(0,234,255,0.3);
+    border-radius: 14px; padding: 14px 16px; margin-bottom: 14px;
+    font-size: 13px; line-height: 1.7; min-height: 60px;
+    color: rgba(222,240,255,0.85);
+  }
+  .hint-label { font-size: 11px; color: var(--accent2); font-weight: 700; margin-bottom: 6px; }
+  .start-ai-btn {
+    width: 100%; padding: 16px; border: none; border-radius: 16px;
+    background: linear-gradient(135deg, var(--accent2), #0066ff);
+    color: #fff; font-size: 18px; font-weight: 900;
+    cursor: pointer; font-family: 'Tajawal', sans-serif;
+    box-shadow: var(--glow2); transition: all 0.3s;
+  }
+  .start-ai-btn:hover { transform: translateY(-2px); }
+
+  /* ====== تلميح ذكي في اللعبة ====== */
+  #smart-hint {
+    position: fixed; bottom: 120px; left: 50%; transform: translateX(-50%);
+    background: rgba(0,10,30,0.95); border: 1.5px solid var(--accent2);
+    border-radius: 14px; padding: 10px 18px; font-size: 13px; font-weight: 700;
+    color: var(--accent2); z-index: 201; pointer-events: none;
+    opacity: 0; transition: opacity 0.3s; text-align: center;
+    box-shadow: var(--glow2); max-width: 80vw;
+  }
+  #smart-hint.show { opacity: 1; }
+
+  /* Glow animations */
+  @keyframes glow-pulse {
+    0%,100% { opacity: 0.6; }
+    50% { opacity: 1; }
+  }
+
+  .glowing { animation: glow-pulse 1.5s infinite; }
+
+  /* Stars */
+  .stars-wrap { display: flex; gap: 2px; justify-content: center; }
+  .star { color: var(--gold); font-size: 16px; }
+  .star.empty { color: rgba(255,215,0,0.3); }
+
+  /* Notification badge */
+  .badge {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 18px; height: 18px; background: var(--accent3);
+    border-radius: 9px; font-size: 10px; font-weight: 900;
+    padding: 0 4px; margin-right: 4px;
+  }
+
+  /* Login streak */
+  .streak-wrap { display: flex; gap: 6px; margin-bottom: 16px; }
+  .streak-day {
+    flex: 1; background: rgba(6,14,22,0.7); border: 1px solid rgba(45,212,255,0.2);
+    border-radius: 10px; padding: 8px 4px; text-align: center; font-size: 11px;
+  }
+  .streak-day.done { border-color: var(--gold); background: rgba(255,215,0,0.1); }
+  .streak-day.today { border-color: var(--accent2); box-shadow: var(--glow2); }
+  .streak-icon { font-size: 18px; display: block; margin-bottom: 2px; }
+
+  /* Boss battle */
+  .boss-bar { padding: 6px 16px; }
+  .boss-name { font-size: 16px; font-weight: 900; color: var(--accent3); margin-bottom: 4px; display: flex; align-items: center; gap: 8px; }
+  .boss-hp-bar { height: 16px; background: rgba(255,0,0,0.15); border-radius: 10px; overflow: hidden; border: 1px solid rgba(255,0,100,0.5); }
+  .boss-hp-fill { height: 100%; background: linear-gradient(90deg, #ff0040, #ff6600, #ff0040); background-size: 200%; transition: width 0.5s; box-shadow: 0 0 12px #ff0040; animation: bossHpAnim 2s linear infinite; }
+  @keyframes bossHpAnim { 0% { background-position: 0% } 100% { background-position: 200% } }
+
+  /* Boss attack animation */
+  @keyframes bossAttack {
+    0% { transform: scale(1); }
+    20% { transform: scale(1.3) rotate(-5deg); filter: brightness(2) hue-rotate(30deg); }
+    40% { transform: scale(0.9) rotate(3deg); }
+    60% { transform: scale(1.1); }
+    100% { transform: scale(1); }
+  }
+  .boss-attacking { animation: bossAttack 0.6s ease; }
+
+  @keyframes screenShake {
+    0%,100% { transform: translate(0,0); }
+    20% { transform: translate(-6px, 3px); }
+    40% { transform: translate(6px, -3px); }
+    60% { transform: translate(-4px, -2px); }
+    80% { transform: translate(4px, 2px); }
+  }
+  .screen-shake { animation: screenShake 0.4s ease; }
+
+  /* Boss emoji */
+  #boss-emoji { font-size: 28px; display: inline-block; }
+
+  /* DM panel */
+  #dm-panel {
+    position: fixed; bottom: 0; right: 0; width: 300px; max-width: 95vw; z-index: 400;
+    background: rgba(4,9,14,0.97); border: 2px solid var(--accent);
+    border-radius: 16px 16px 0 0; display: none; flex-direction: column;
+    max-height: 400px;
+  }
+
+  #dm-panel.open { display: flex; }
+
+  .dm-header {
+    padding: 10px 16px; border-bottom: 1px solid rgba(45,212,255,0.2);
+    display: flex; align-items: center; justify-content: space-between;
+    font-weight: 900;
+  }
+
+  .dm-close { cursor: pointer; font-size: 18px; color: var(--accent3); }
+  .dm-body { flex: 1; overflow-y: auto; padding: 10px; display: flex; flex-direction: column; gap: 6px; }
+  .dm-footer { padding: 8px; border-top: 1px solid rgba(45,212,255,0.2); display: flex; gap: 6px; }
+  .dm-input {
+    flex: 1; padding: 8px 12px; background: rgba(45,212,255,0.1);
+    border: 1.5px solid rgba(45,212,255,0.3); border-radius: 10px;
+    color: var(--text); font-size: 13px; outline: none; font-family: 'Tajawal', sans-serif;
+  }
+
+  /* Rooms */
+  .room-card {
+    background: linear-gradient(145deg, rgba(6,14,22,0.9), rgba(4,10,16,0.9));
+    border: 1.5px solid rgba(45,212,255,0.3); border-radius: 16px;
+    padding: 14px 16px; margin-bottom: 10px; transition: all 0.3s;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .room-card:hover { border-color: var(--accent); box-shadow: var(--glow); }
+  .room-icon { font-size: 32px; flex-shrink: 0; }
+  .room-info { flex: 1; }
+  .room-name { font-size: 15px; font-weight: 900; color: var(--accent2); margin-bottom: 3px; }
+  .room-meta { font-size: 12px; color: rgba(222,240,255,0.5); }
+  .room-players { font-size: 12px; color: var(--accent); font-weight: 700; }
+  .join-room-btn {
+    padding: 8px 16px; border: none; border-radius: 10px;
+    background: linear-gradient(135deg, var(--accent), var(--accent3));
+    color: #fff; font-size: 13px; font-weight: 900; cursor: pointer;
+    font-family: 'Tajawal', sans-serif; transition: all 0.3s;
+  }
+  .join-room-btn:hover { transform: scale(1.05); box-shadow: var(--glow); }
+  .create-room-btn {
+    width: 100%; padding: 14px; border: 2px dashed rgba(45,212,255,0.4);
+    border-radius: 14px; background: rgba(45,212,255,0.05);
+    color: var(--accent2); font-size: 16px; font-weight: 900;
+    cursor: pointer; font-family: 'Tajawal', sans-serif; transition: all 0.3s;
+    margin-bottom: 14px;
+  }
+  .create-room-btn:hover { border-color: var(--accent); background: rgba(45,212,255,0.1); box-shadow: var(--glow); }
+
+  /* Section headers */
+  .section-header {
+    font-size: 20px; font-weight: 900; margin-bottom: 14px; padding-bottom: 8px;
+    border-bottom: 2px solid rgba(45,212,255,0.3);
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  }
+</style>
+</head>
+<body>
+
+<canvas id="particles"></canvas>
+<div id="toast-container"></div>
+<div id="combo-display"></div>
+
+<!-- Auth Screen -->
+<div id="auth-screen">
+  <div class="auth-box">
+    <div class="auth-logo">🃏 MEMORY LEGEND</div>
+    <div class="auth-subtitle">العب • تذكر • انتصر</div>
+
+    <div id="auth-name-stage">
+      <input class="auth-input" id="player-name" placeholder="اسم اللاعب" type="text" maxlength="20">
+      <button class="auth-btn" onclick="beginAuth()">🚀 دخول</button>
+    </div>
+
+    <div id="auth-code-stage" style="display:none">
+      <div class="code-title">تأكيد الدخول</div>
+      <div class="code-sub">أدخل كود التحقق المكوّن من 4 خانات (حروف وأرقام)</div>
+      <div class="code-row" id="codeRow">
+        <div class="code-node" data-i="0">
+          <svg class="trace" viewBox="0 0 64 64"><rect class="code-trace-rect" x="2" y="2" width="60" height="60" rx="16" pathLength="100"/></svg>
+          <input class="code-input" type="text" maxlength="1" autocomplete="off" autocapitalize="characters" aria-label="خانة 1 من 4">
+        </div>
+        <div class="code-node" data-i="1">
+          <svg class="trace" viewBox="0 0 64 64"><rect class="code-trace-rect" x="2" y="2" width="60" height="60" rx="16" pathLength="100"/></svg>
+          <input class="code-input" type="text" maxlength="1" autocomplete="off" autocapitalize="characters" aria-label="خانة 2 من 4">
+        </div>
+        <div class="code-node" data-i="2">
+          <svg class="trace" viewBox="0 0 64 64"><rect class="code-trace-rect" x="2" y="2" width="60" height="60" rx="16" pathLength="100"/></svg>
+          <input class="code-input" type="text" maxlength="1" autocomplete="off" autocapitalize="characters" aria-label="خانة 3 من 4">
+        </div>
+        <div class="code-node" data-i="3">
+          <svg class="trace" viewBox="0 0 64 64"><rect class="code-trace-rect" x="2" y="2" width="60" height="60" rx="16" pathLength="100"/></svg>
+          <input class="code-input" type="text" maxlength="1" autocomplete="off" autocapitalize="characters" aria-label="خانة 4 من 4">
+        </div>
+      </div>
+      <div class="code-error" id="codeError" role="alert">الكود غلط، حاول تاني</div>
+      <div class="code-demo">كود التجربة: <strong id="demoCode">----</strong></div>
+      <div class="auth-switch" onclick="backToName()">رجوع لتغيير الاسم</div>
+    </div>
+
+    <div id="auth-verify-stage" style="display:none">
+      <div class="verify-title">جاري التحقق...</div>
+      <div class="verify-stage">
+        <div class="verify-shape" id="verifyShape">
+          <svg class="verify-lines" viewBox="0 0 200 200">
+            <rect x="65" y="65" width="70" height="70" rx="10" pathLength="100"/>
+          </svg>
+          <div class="verify-node" data-i="0"><span class="vchar"></span></div>
+          <div class="verify-node" data-i="1"><span class="vchar"></span></div>
+          <div class="verify-node" data-i="2"><span class="vchar"></span></div>
+          <div class="verify-node" data-i="3"><span class="vchar"></span></div>
+        </div>
+        <div class="verify-success" id="verifySuccess">
+          <div class="success-check-wrap">
+            <svg class="success-check" viewBox="0 0 52 52">
+              <circle class="success-check-circle" cx="26" cy="26" r="22" pathLength="100"/>
+              <path class="success-check-mark" d="M14 27l7 7 16-16" pathLength="100"/>
+            </svg>
+          </div>
+          <div class="success-title">تم التحقق بنجاح</div>
+          <div class="success-sub">مرحباً بك في ذاكرة البطل</div>
+          <button class="continue-btn" onclick="completeAuth()">متابعة ←</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DM Panel -->
+<div id="dm-panel">
+  <div class="dm-header">
+    <span id="dm-title">💬 رسالة خاصة</span>
+    <span class="dm-close" onclick="closeDM()">✕</span>
+  </div>
+  <div class="dm-body" id="dm-body"></div>
+  <div class="dm-footer">
+    <input class="dm-input" id="dm-input" placeholder="اكتب رسالة..." onkeypress="if(event.key==='Enter') sendDM()">
+    <button class="chat-send" onclick="sendDM()">📤</button>
+  </div>
+</div>
+
+<!-- Main Game -->
+<div id="game-screen">
+  <!-- Theme Panel -->
+  <div id="theme-panel">
+    <div class="theme-title">🎨 الثيمات</div>
+    <div class="theme-options">
+      <div class="theme-opt active" onclick="setTheme('default')"><span class="theme-dot" style="background:#2dd4ff"></span>سماوي تقني</div>
+      <div class="theme-opt" onclick="setTheme('neon')"><span class="theme-dot" style="background:#00ff88"></span>نيون أخضر</div>
+      <div class="theme-opt" onclick="setTheme('fire')"><span class="theme-dot" style="background:#ff4400"></span>نار ولهب</div>
+      <div class="theme-opt" onclick="setTheme('ocean')"><span class="theme-dot" style="background:#0066ff"></span>محيط أزرق</div>
+      <div class="theme-opt" onclick="setTheme('galaxy')"><span class="theme-dot" style="background:#cc00ff"></span>مجرة أرجوانية</div>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <div class="header">
+    <div class="header-logo">🃏 MEMORY LEGEND</div>
+    <div class="header-stats">
+      <div class="stat-badge"><span class="icon">⭐</span> مستوى <span class="val" id="h-level">1</span></div>
+      <div class="stat-badge"><span class="icon">🏅</span><span class="val" id="h-rank">Beginner</span></div>
+      <div class="stat-badge"><span class="icon">🪙</span><span class="val" id="h-coins">0</span></div>
+    </div>
+    <div class="header-actions">
+      <div class="icon-btn" onclick="toggleThemePanel()" title="الثيمات">🎨</div>
+      <div class="icon-btn" onclick="logout()" title="خروج">🚪</div>
+    </div>
+  </div>
+
+  <!-- Nav Tabs -->
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showTab('play')">🎮 العب</button>
+    <button class="nav-tab" onclick="showTab('online')">🌐 أونلاين</button>
+    <button class="nav-tab" onclick="showTab('store')">🛒 المتجر</button>
+    <button class="nav-tab" onclick="showTab('leaderboard')">🏆 المتصدرين</button>
+    <button class="nav-tab" onclick="showTab('achievements')">🎖️ الإنجازات</button>
+    <button class="nav-tab" onclick="showTab('missions')">📋 المهام</button>
+    <button class="nav-tab" onclick="showTab('wheel')">🎡 العجلة</button>
+    <button class="nav-tab" onclick="showTab('stats')">📊 إحصائياتي</button>
+    <button class="nav-tab" onclick="showTab('rooms')">🏠 الغرف</button>
+    <button class="nav-tab" onclick="showTab('worldmap')">🌍 خريطة العالم</button>
+    <button class="nav-tab" onclick="showTab('tournament')">🎪 التورنمنت</button>
+    <button class="nav-tab" onclick="showTab('season')">🎴 السيزون</button>
+    <button class="nav-tab" onclick="showTab('ai')">🤖 ضد الذكاء</button>
+  </div>
+
+  <!-- PLAY TAB -->
+  <div class="panel active" id="tab-play">
+    <div class="player-bar">
+      <div class="player-avatar" id="player-avatar">؟</div>
+      <div class="player-info">
+        <div class="player-name" id="player-name-display">لاعب</div>
+        <div class="player-rank" id="player-rank-display">🏅 Beginner</div>
+      </div>
+      <div class="xp-bar-wrap">
+        <div class="xp-label">XP: <span id="xp-display">0</span> / <span id="xp-next">100</span></div>
+        <div class="xp-bar"><div class="xp-fill" id="xp-bar-fill" style="width:0%"></div></div>
+      </div>
+      <div class="coins-display">🪙 <span id="coins-display">0</span></div>
+    </div>
+
+    <!-- Login Streak -->
+    <div class="streak-wrap" id="streak-wrap"></div>
+
+    <div class="section-title">⚡ اختار وضع اللعب</div>
+    <div class="modes-grid" id="modes-grid"></div>
+
+    <div class="level-section">
+      <div class="section-title">🗺️ اختار المستوى</div>
+      <div class="levels-grid" id="levels-grid"></div>
+    </div>
+
+    <button class="start-btn" onclick="startGame()" id="start-btn">🚀 ابدأ اللعبة! (<span id="cards-count">8</span> بطاقة)</button>
+  </div>
+
+  <!-- ONLINE TAB -->
+  <div class="panel" id="tab-online">
+    <div class="section-header">🌐 اللاعبون المتصلون</div>
+    <div class="online-players" id="online-players-list"></div>
+    <div class="section-header" style="margin-top:20px">💬 الدردشة العامة</div>
+    <div class="chat-box" id="global-chat"></div>
+    <div class="chat-input-row">
+      <input class="chat-input" id="chat-input" placeholder="اكتب رسالة..." onkeypress="if(event.key==='Enter') sendChat()">
+      <button class="chat-send" onclick="sendChat()">📤</button>
+    </div>
+  </div>
+
+  <!-- STORE TAB -->
+  <div class="panel" id="tab-store">
+    <div class="section-header">🛒 المتجر</div>
+    <div style="margin-bottom:12px; font-size:13px; color:rgba(222,240,255,0.6)">💡 يمكنك شراء قدرات خاصة وإضافات تجميلية بعملة اللعبة</div>
+    <div class="store-grid" id="store-grid"></div>
+  </div>
+
+  <!-- LEADERBOARD -->
+  <div class="panel" id="tab-leaderboard">
+    <div class="section-header">🏆 لوحة المتصدرين</div>
+    <div class="leaderboard-list" id="lb-list"></div>
+  </div>
+
+  <!-- ACHIEVEMENTS -->
+  <div class="panel" id="tab-achievements">
+    <div class="section-header">🎖️ الإنجازات</div>
+    <div class="ach-grid" id="ach-grid"></div>
+  </div>
+
+  <!-- MISSIONS -->
+  <div class="panel" id="tab-missions">
+    <div class="section-header">📋 المهام اليومية</div>
+    <div class="missions-list" id="missions-list"></div>
+  </div>
+
+  <!-- ROOMS -->
+  <div class="panel" id="tab-rooms">
+    <div class="section-header">🏠 غرف اللعب</div>
+    <button class="create-room-btn" onclick="createRoom()">➕ أنشئ غرفة جديدة</button>
+    <div id="rooms-list"></div>
+  </div>
+
+  <!-- STATS -->
+  <div class="panel" id="tab-stats">
+    <div class="section-header">📊 إحصائياتي التفصيلية</div>
+    <div id="stats-content"></div>
+  </div>
+
+  <!-- WORLD MAP -->
+  <div class="panel" id="tab-worldmap">
+    <div class="section-header">🌍 خريطة العالم</div>
+    <div style="font-size:13px;color:rgba(222,240,255,0.5);margin-bottom:14px;">افتح مناطق جديدة كل 10 مستويات واحصل على مكافآت حصرية!</div>
+    <div id="worldmap-content"></div>
+  </div>
+
+  <!-- TOURNAMENT -->
+  <div class="panel" id="tab-tournament">
+    <div class="tournament-header">
+      <div class="tournament-title">🎪 التورنمنت الأسبوعي</div>
+      <div class="tournament-prize">🏆 الجائزة الكبرى: 5000 عملة + لقب حصري</div>
+      <div class="tournament-timer" id="tournament-timer">ينتهي بعد: --:--:--</div>
+    </div>
+    <div style="margin-bottom:12px;">
+      <button onclick="joinTournament()" style="width:100%;padding:12px;border:none;border-radius:14px;background:linear-gradient(135deg,var(--accent3),#ff0066);color:#fff;font-size:16px;font-weight:900;cursor:pointer;font-family:Tajawal;margin-bottom:10px;">⚔️ انضم للتورنمنت (مجاني)</button>
+    </div>
+    <div class="section-header" style="font-size:15px;">🏅 ترتيب هذا الأسبوع</div>
+    <div id="tournament-list"></div>
+  </div>
+
+  <!-- SEASON -->
+  <div class="panel" id="tab-season">
+    <div id="season-header-content"></div>
+    <div class="section-header" style="font-size:15px;margin-top:4px;">🎁 مسار المكافآت</div>
+    <div class="season-track" id="season-track"></div>
+  </div>
+
+  <!-- AI BATTLE -->
+  <div class="panel ai-panel" id="tab-ai">
+    <div class="ai-header">
+      <div class="ai-title">🤖 الذكاء الاصطناعي</div>
+      <div class="ai-desc">العب ضد ذكاء اصطناعي يحلل أسلوبك ويتعلم منك! كل ما فزت صعّب عليك أكتر.</div>
+    </div>
+    <div class="ai-stats-grid" id="ai-stats-grid">
+      <div class="ai-stat"><div class="ai-stat-val" id="ai-wins">0</div><div class="ai-stat-label">انتصاراتك</div></div>
+      <div class="ai-stat"><div class="ai-stat-val" id="ai-losses">0</div><div class="ai-stat-label">انتصارات الذكاء</div></div>
+      <div class="ai-stat"><div class="ai-stat-val" id="ai-level-disp">1</div><div class="ai-stat-label">مستوى الذكاء</div></div>
+      <div class="ai-stat"><div class="ai-stat-val" id="ai-winrate">0%</div><div class="ai-stat-label">نسبة فوزك</div></div>
+    </div>
+    <div style="font-size:13px;font-weight:900;color:var(--accent2);margin-bottom:8px;">⚡ صعوبة الذكاء:</div>
+    <div class="ai-difficulty">
+      <div class="diff-btn selected" onclick="setAiDiff('easy',this)">😊 سهل</div>
+      <div class="diff-btn" onclick="setAiDiff('medium',this)">😤 متوسط</div>
+      <div class="diff-btn" onclick="setAiDiff('hard',this)">😈 صعب</div>
+      <div class="diff-btn" onclick="setAiDiff('legend',this)">👹 أسطوري</div>
+    </div>
+    <div class="ai-hint-box">
+      <div class="hint-label">💡 تحليل الذكاء لأسلوبك:</div>
+      <div id="ai-analysis-text">العب جولة عشان الذكاء يحللك...</div>
+    </div>
+    <button class="start-ai-btn" onclick="startAiGame()">🤖 ابدأ ضد الذكاء!</button>
+  </div>
+
+  <!-- WHEEL -->
+  <div class="panel" id="tab-wheel">
+    <div class="section-header">🎡 عجلة الحظ اليومية</div>
+    <div class="wheel-wrap">
+      <div style="position:relative">
+        <div class="wheel-pointer"></div>
+        <div id="spin-wheel"><div class="wheel-center">⭐</div></div>
+      </div>
+      <div id="spin-result" style="font-size:16px; font-weight:900; color:var(--gold); min-height:24px; text-align:center"></div>
+      <button class="spin-btn" id="spin-btn" onclick="spinWheel()">🎲 دوّر العجلة!</button>
+      <div id="spin-cd" style="font-size:13px; color:rgba(222,240,255,0.5)"></div>
+    </div>
+  </div>
+</div>
+
+<!-- GAME BOARD -->
+<div id="board-screen">
+  <!-- تايمر بار في أعلى الشاشة -->
+  <div class="timer-bar-wrap"><div class="timer-bar" id="timer-bar" style="width:100%"></div></div>
+
+  <!-- HUD شفاف يطفو فوق -->
+  <div class="game-hud">
+    <div style="display:flex; gap:4px; flex-wrap:wrap;">
+      <div class="hud-stat">Lv.<span class="val" id="hud-level">1</span></div>
+      <div class="hud-stat">🔢 <span class="val" id="hud-moves">0</span></div>
+      <div class="hud-stat">⭐ <span class="val" id="hud-score">0</span></div>
+      <div class="hud-stat">🔥 <span class="val" id="hud-combo">x1</span></div>
+      <div class="hud-stat" id="hud-timer-box">⏱️ <span class="val" id="hud-timer">60</span></div>
+    </div>
+    <div style="display:flex; gap:6px; align-items:center;">
+      <div class="hud-stat" style="font-size:11px; opacity:0.8;"><span id="hud-mode">كلاسيكي</span></div>
+      <button class="icon-btn" onclick="exitGame()" style="padding:5px 10px; font-size:12px; pointer-events:all;">✕</button>
+    </div>
+  </div>
+
+  <!-- PVP (يظهر فوق البطاقات) -->
+  <div id="pvp-bars" style="display:none; position:absolute; top:44px; left:0; right:0; z-index:9; padding:6px 12px; display:none; gap:10px; background:rgba(0,0,0,0.6); backdrop-filter:blur(6px);">
+    <div class="pvp-player-bar active-turn" id="pvp-p1-bar">
+      <div class="pvp-name" id="pvp-p1-name">لاعب 1</div>
+      <div class="pvp-score" id="pvp-p1-score">0</div>
+    </div>
+    <div style="font-size:20px;display:flex;align-items:center;font-weight:900;color:var(--accent3)">VS</div>
+    <div class="pvp-player-bar" id="pvp-p2-bar">
+      <div class="pvp-name" id="pvp-p2-name">لاعب 2</div>
+      <div class="pvp-score" id="pvp-p2-score">0</div>
+    </div>
+  </div>
+
+  <!-- Boss Bar -->
+  <div id="boss-bar" style="display:none; position:absolute; top:44px; left:0; right:0; z-index:9; background:rgba(0,0,0,0.75); backdrop-filter:blur(6px); border-bottom:1px solid rgba(255,0,100,0.3);">
+    <div class="boss-bar">
+      <div class="boss-name">
+        <span id="boss-emoji">👹</span>
+        <span id="boss-name-text">البوس</span>
+        <span style="font-size:12px;color:rgba(255,100,100,0.7);margin-right:auto" id="boss-phase-txt"></span>
+      </div>
+      <div class="boss-hp-bar"><div class="boss-hp-fill" id="boss-hp-fill" style="width:100%"></div></div>
+    </div>
+  </div>
+
+  <!-- البطاقات تملأ كل الشاشة -->
+  <div class="cards-grid" id="cards-grid"></div>
+
+  <!-- القدرات في الكونر -->
+  <div class="powerups-bar">
+    <button class="powerup-btn" onclick="usePowerup('reveal')" id="pu-reveal">👁️ <span class="cost">🪙50</span></button>
+    <button class="powerup-btn" onclick="usePowerup('delete')" id="pu-delete">💣 <span class="cost">🪙80</span></button>
+    <button class="powerup-btn" onclick="usePowerup('freeze')" id="pu-freeze">❄️ <span class="cost">🪙60</span></button>
+    <button class="powerup-btn" onclick="usePowerup('shuffle')" id="pu-shuffle">🔀 <span class="cost">🪙40</span></button>
+  </div>
+</div>
+
+<!-- Smart Hint -->
+<div id="smart-hint"></div>
+
+<!-- Win/Lose Overlay -->
+<div class="game-overlay" id="result-overlay">
+  <div class="result-box">
+    <div class="result-emoji" id="result-emoji">🎉</div>
+    <div class="result-title" id="result-title">فزت!</div>
+    <div class="stars-wrap" id="result-stars"></div>
+    <div class="result-stats" id="result-stats"></div>
+    <div class="result-btns">
+      <button class="res-btn primary" onclick="nextLevel()">التالي ▶</button>
+      <button class="res-btn secondary" onclick="replayLevel()">🔄 إعادة</button>
+      <button class="res-btn secondary" onclick="exitGame()">🏠 رجوع</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ======= DATA =======
+const RANKS = ['Beginner','Bronze','Silver','Gold','Platinum','Diamond','Master','Legend'];
+const RANK_EMOJIS = ['🔰','🥉','🥈','🥇','💎','👑','⚡','🌟'];
+const RANK_XP = [0, 200, 500, 1000, 2000, 4000, 8000, 15000];
+
+const MODES = [
+  {id:'classic', name:'كلاسيكي', icon:'🃏', desc:'أقل حركات ممكنة'},
+  {id:'time', name:'ضد الوقت', icon:'⏰', desc:'أنه قبل انتهاء الوقت'},
+  {id:'survival', name:'بقاء', icon:'💀', desc:'كل خطأ يعاقبك'},
+  {id:'crazy', name:'جنون', icon:'🤪', desc:'البطاقات تتحرك!'},
+  {id:'dark', name:'ظلام', icon:'🌑', desc:'فقط ذاكرتك'},
+  {id:'bombs', name:'قنابل', icon:'💣', desc:'تجنب القنابل'},
+  {id:'pvp', name:'1 ضد 1', icon:'⚔️', desc:'تحدّ صديقك'},
+  {id:'boss', name:'معركة البوس', icon:'👹', desc:'اهزم الوحش!'},
+];
+
+const EMOJIS = [
+  // Set 1: Animals (levels 1-20)
+  ['🦁','🐯','🐻','🐼','🦊','🐺','🦝','🐗','🦌','🐨','🐸','🦉','🐧','🦅','🦋','🐬','🦈','🐙','🦀','🐠'],
+  // Set 2: Space & Nature (levels 21-40)
+  ['🌙','⭐','☀️','🌈','❄️','🌊','🔥','⚡','🌪️','🌺','🍀','🌸','🌙','🌵','🍄','🌋','🌍','🪐','☄️','🌠'],
+  // Set 3: Objects & Symbols (levels 41-60)
+  ['💎','👑','🏆','🎯','🎲','🃏','🎸','🎺','🎻','🥊','🎭','🎨','🎬','🎤','🎮','🕹️','🎠','🎡','🎢','🎪'],
+  // Set 4: Sci-fi & Magic (levels 61-80)
+  ['🚀','🛸','🤖','👾','🧬','🔬','🧲','💡','🔮','🧿','⚗️','🗡️','🛡️','🏹','🪄','🧨','💣','🪝','🧲','🔭'],
+  // Set 5: Food & Fun (levels 81-100)
+  ['🍕','🍔','🌮','🍜','🍣','🍦','🎂','🍩','🍪','🧁','🥂','🍷','🎃','🎄','🎆','🎇','🧧','🎀','🎁','🎊'],
+];
+
+const STORE_ITEMS = [
+  {id:'reveal_x3', name:'كشف ×3', icon:'👁️', desc:'احصل على 3 كشف مؤقت', price:200, type:'powerup'},
+  {id:'delete_x3', name:'حذف ×3', icon:'💣', desc:'احصل على 3 حذف زوج', price:300, type:'powerup'},
+  {id:'freeze_x3', name:'تجميد ×3', icon:'❄️', desc:'احصل على 3 تجميد وقت', price:250, type:'powerup'},
+  {id:'theme_neon', name:'ثيم نيون', icon:'💚', desc:'ثيم أخضر متوهج مجاني', price:0, type:'theme'},
+  {id:'theme_fire', name:'ثيم نار', icon:'🔥', desc:'ثيم ناري احترافي', price:500, type:'theme'},
+  {id:'theme_ocean', name:'ثيم محيط', icon:'🌊', desc:'ثيم أزرق عميق', price:500, type:'theme'},
+  {id:'theme_galaxy', name:'ثيم مجرة', icon:'🌌', desc:'ثيم كوني رائع', price:800, type:'theme'},
+  {id:'card_style_gold', name:'بطاقات ذهبية', icon:'🃏', desc:'تصميم ذهبي للبطاقات', price:400, type:'card'},
+  {id:'card_style_crystal', name:'بطاقات كريستال', icon:'💎', desc:'تصميم كريستالي شفاف', price:600, type:'card'},
+  {id:'extra_shuffle', name:'خلط إضافي ×5', icon:'🔀', desc:'5 خلطات للاعب', price:150, type:'powerup'},
+];
+
+const ACHIEVEMENTS = [
+  {id:'first_win', name:'أول انتصار', icon:'🏆', desc:'افوز أول مرة', xpReq:0},
+  {id:'combo5', name:'كومبو ×5', icon:'🔥', desc:'اعمل كومبو 5 متتالية', xpReq:0},
+  {id:'level10', name:'مستوى 10', icon:'⭐', desc:'اوصل مستوى 10', xpReq:0},
+  {id:'level50', name:'مستوى 50', icon:'💫', desc:'اوصل مستوى 50', xpReq:0},
+  {id:'level100', name:'أسطورة', icon:'🌟', desc:'اوصل مستوى 100', xpReq:0},
+  {id:'coins1000', name:'ثري', icon:'🪙', desc:'اجمع 1000 عملة', xpReq:0},
+  {id:'boss_kill', name:'قاتل البوس', icon:'👹', desc:'اهزم أول بوس', xpReq:0},
+  {id:'dark_win', name:'في الظلام', icon:'🌑', desc:'انتصر في وضع الظلام', xpReq:0},
+  {id:'pvp_win', name:'بطل الدوري', icon:'⚔️', desc:'انتصر في 1v1', xpReq:0},
+  {id:'survival_win', name:'الناجي', icon:'💀', desc:'انتصر في وضع البقاء', xpReq:0},
+  {id:'perfect', name:'مثالي', icon:'✨', desc:'أنه بدون أي خطأ', xpReq:0},
+  {id:'speed', name:'برق', icon:'⚡', desc:'أنه في أقل من 30 ثانية', xpReq:0},
+];
+
+const MISSIONS_DATA = [
+  {id:'play3', name:'العب 3 جولات', icon:'🎮', goal:3, reward:100, key:'gamesPlayed'},
+  {id:'match10', name:'طابق 10 أزواج', icon:'🃏', goal:10, reward:80, key:'totalMatches'},
+  {id:'win2', name:'افوز مرتين', icon:'🏆', goal:2, reward:150, key:'wins'},
+  {id:'combo3', name:'اعمل كومبو x3', icon:'🔥', goal:3, reward:120, key:'maxCombo'},
+];
+
+const WHEEL_PRIZES = [
+  {label:'100 عملة', value:100, type:'coins'},
+  {label:'200 XP', value:200, type:'xp'},
+  {label:'50 عملة', value:50, type:'coins'},
+  {label:'كشف ×1', value:1, type:'powerup_reveal'},
+  {label:'150 عملة', value:150, type:'coins'},
+  {label:'500 XP', value:500, type:'xp'},
+  {label:'حظ سعيد!', value:0, type:'none'},
+  {label:'300 عملة', value:300, type:'coins'},
+];
+
+const BOSS_NAMES = ['القرد الغاضب','ذئب الظلام','التنين الأسود','العنكبوت العملاق','ملك الجليد'];
+
+// ======= STATE =======
+let state = {};
+let gameState = {};
+let selectedMode = 'classic';
+let selectedLevel = 1; // will be updated from state on login
+let pvpTurn = 1;
+let pvpScores = [0, 0];
+
+function defaultState(name) {
+  return {
+    name,
+    level: 1,
+    xp: 0,
+    coins: 500,
+    rank: 0,
+    highestLevel: 1,
+    completedLevels: {},
+    achievements: [],
+    owned: ['theme_neon'],
+    currentCardStyle: 'default',
+    missionProgress: {gamesPlayed:0, totalMatches:0, wins:0, maxCombo:0},
+    lastSpin: 0,
+    loginStreak: 1,
+    lastLogin: Date.now(),
+    totalGames: 0,
+  };
+}
+
+function loadState(name) {
+  const raw = localStorage.getItem('memgame_' + name);
+  if (raw) {
+    const s = JSON.parse(raw);
+    // Fix: ensure highestLevel matches completed levels
+    const completedKeys = Object.keys(s.completedLevels || {}).map(Number);
+    if (completedKeys.length > 0) {
+      s.highestLevel = Math.max(s.highestLevel || 1, Math.max(...completedKeys) + 1);
+    }
+    return s;
+  }
+  return defaultState(name);
+}
+
+function saveState() {
+  localStorage.setItem('memgame_' + state.name, JSON.stringify(state));
+}
+
+// ======= AUTH (alphanumeric verification code) =======
+let pendingName = '';
+let verifyCode = '';
+const codeInputs = Array.from(document.querySelectorAll('#codeRow .code-input'));
+const codeNodes = Array.from(document.querySelectorAll('#codeRow .code-node'));
+const codeRowEl = document.getElementById('codeRow');
+const codeErrorEl = document.getElementById('codeError');
+const verifyShapeEl = document.getElementById('verifyShape');
+const verifySuccessEl = document.getElementById('verifySuccess');
+const verifyChars = Array.from(document.querySelectorAll('#verifyShape .vchar'));
+const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // no confusing 0/O/1/I
+
+function generateCode() {
+  let c = '';
+  for (let i = 0; i < 4; i++) c += CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)];
+  return c;
+}
+
+function showAuthStage(stage) {
+  document.getElementById('auth-name-stage').style.display = stage === 'name' ? 'block' : 'none';
+  document.getElementById('auth-code-stage').style.display = stage === 'code' ? 'block' : 'none';
+  document.getElementById('auth-verify-stage').style.display = stage === 'verify' ? 'block' : 'none';
+}
+
+function beginAuth() {
+  const name = document.getElementById('player-name').value.trim();
+  if (!name || name.length < 2) return toast('اكتب اسم لاعب حرفين على الأقل!');
+  pendingName = name;
+  verifyCode = generateCode();
+  document.getElementById('demoCode').textContent = verifyCode;
+  codeInputs.forEach((inp, i) => { inp.value = ''; codeNodes[i].classList.remove('has-value'); });
+  codeRowEl.classList.remove('error');
+  codeErrorEl.classList.remove('visible');
+  showAuthStage('code');
+  setTimeout(() => codeInputs[0].focus(), 50);
+}
+
+function backToName() {
+  showAuthStage('name');
+}
+
+codeInputs.forEach((input, i) => {
+  input.addEventListener('input', () => {
+    const ch = input.value.replace(/[^a-zA-Z0-9]/g, '').slice(0, 1).toUpperCase();
+    input.value = ch;
+    const node = codeNodes[i];
+    if (ch) {
+      node.classList.remove('has-value');
+      void node.offsetWidth;
+      node.classList.add('has-value');
+      if (i < codeInputs.length - 1) codeInputs[i + 1].focus();
+      else attemptCodeVerify();
+    } else {
+      node.classList.remove('has-value');
+    }
+    codeRowEl.classList.remove('error');
+    codeErrorEl.classList.remove('visible');
+  });
+
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Backspace' && !input.value && i > 0) codeInputs[i - 1].focus();
+  });
+
+  input.addEventListener('paste', (e) => {
+    e.preventDefault();
+    const text = (e.clipboardData.getData('text') || '').replace(/[^a-zA-Z0-9]/g, '').slice(0, 4).toUpperCase();
+    if (!text) return;
+    text.split('').forEach((ch, idx) => {
+      if (codeInputs[idx]) { codeInputs[idx].value = ch; codeNodes[idx].classList.add('has-value'); }
+    });
+    if (text.length === 4) attemptCodeVerify();
+    else if (codeInputs[text.length]) codeInputs[text.length].focus();
+  });
+});
+
+function attemptCodeVerify() {
+  const code = codeInputs.map(i => i.value).join('');
+  if (code.length < 4) return;
+  codeInputs.forEach(i => i.blur());
+  setTimeout(() => {
+    if (code === verifyCode) runVerifySequence(code);
+    else showCodeError();
+  }, 300);
+}
+
+function showCodeError() {
+  codeRowEl.classList.add('shake', 'error');
+  codeErrorEl.classList.add('visible');
+  setTimeout(() => {
+    codeRowEl.classList.remove('shake', 'error');
+    codeInputs.forEach((inp, i) => { inp.value = ''; codeNodes[i].classList.remove('has-value'); });
+    codeInputs[0].focus();
+  }, 850);
+}
+
+function runVerifySequence(code) {
+  // reset shape state
+  verifyShapeEl.classList.remove('grid', 'lines-on', 'collapsing');
+  verifySuccessEl.classList.remove('show');
+  code.split('').forEach((c, i) => { verifyChars[i].textContent = c; });
+  showAuthStage('verify');
+
+  // 1) row -> 2x2 grid
+  requestAnimationFrame(() => {
+    setTimeout(() => verifyShapeEl.classList.add('grid'), 60);
+  });
+  // 2) draw connecting square once grid formed
+  setTimeout(() => verifyShapeEl.classList.add('lines-on'), 640);
+  // 3) spin + collapse the whole shape toward the center
+  setTimeout(() => verifyShapeEl.classList.add('collapsing'), 1220);
+  // 4) reveal success card (checkmark, text, continue button)
+  setTimeout(() => verifySuccessEl.classList.add('show'), 1320);
+}
+
+function completeAuth() {
+  state = loadState(pendingName);
+  saveState();
+  initGame();
+}
+
+function logout() {
+  saveState();
+  state = {};
+  document.getElementById('auth-screen').style.display = 'flex';
+  document.getElementById('game-screen').style.display = 'none';
+  document.getElementById('player-name').value = '';
+  verifyShapeEl.classList.remove('grid', 'lines-on', 'collapsing');
+  verifySuccessEl.classList.remove('show');
+  showAuthStage('name');
+  toast('وداعاً! 👋');
+}
+
+// ======= INIT GAME =======
+function initGame() {
+  document.getElementById('auth-screen').style.display = 'none';
+  document.getElementById('game-screen').style.display = 'block';
+  selectedLevel = Math.max(1, Math.min(100, (state.highestLevel || 1)));
+  setTimeout(() => {
+    const cc = document.getElementById('cards-count');
+    if (cc) cc.textContent = getLevelPairs(selectedLevel) * 2;
+  }, 100);
+  checkLoginStreak();
+  renderAll();
+  startParticles();
+  playSound('login');
+  toast('أهلاً ' + state.name + '! 🎉');
+  simulateOnlinePlayers();
+  addSystemChat('مرحباً ' + state.name + ' في ذاكرة البطل! 🎮');
+}
+
+function checkLoginStreak() {
+  const now = Date.now();
+  const lastDay = new Date(state.lastLogin).toDateString();
+  const today = new Date(now).toDateString();
+  if (lastDay !== today) {
+    const yesterday = new Date(now - 86400000).toDateString();
+    if (lastDay === yesterday) {
+      state.loginStreak = (state.loginStreak || 1) + 1;
+      const bonus = state.loginStreak * 10;
+      state.coins += bonus;
+      toast('🔥 يوم ' + state.loginStreak + ' متتالي! +' + bonus + ' عملة');
+    } else {
+      state.loginStreak = 1;
+    }
+    state.lastLogin = now;
+    saveState();
+  }
+}
+
+function renderAll() {
+  updateHeader();
+  renderStreak();
+  renderModes();
+  renderLevels();
+  renderStore();
+  renderLeaderboard();
+  renderAchievements();
+  renderMissions();
+  renderStats();
+  checkSpinCooldown();
+  updateDailyChallenge();
+}
+
+function renderStats() {
+  const el = document.getElementById('stats-content');
+  if (!el) return;
+  const s = state;
+  const totalGames = s.totalGames || 0;
+  const wins = s.missionProgress?.wins || 0;
+  const matches = s.missionProgress?.totalMatches || 0;
+  const winRate = totalGames > 0 ? Math.round((wins / totalGames) * 100) : 0;
+  const bestLevel = Math.max(...Object.keys(s.completedLevels || {0:0}).map(Number), 0);
+  const totalStars = Object.values(s.completedLevels || {}).reduce((a, v) => a + (v.stars || 0), 0);
+  const accuracy = matches > 0 ? Math.min(100, Math.round((matches / Math.max(1, matches + (s.errors || 0))) * 100)) : 0;
+
+  el.innerHTML = `
+    <div class="stats-grid">
+      <div class="stat-card"><div class="sc-icon">🎮</div><div class="sc-val">${totalGames}</div><div class="sc-label">إجمالي الجولات</div></div>
+      <div class="stat-card"><div class="sc-icon">🏆</div><div class="sc-val">${wins}</div><div class="sc-label">انتصارات</div></div>
+      <div class="stat-card"><div class="sc-icon">📈</div><div class="sc-val">${winRate}%</div><div class="sc-label">نسبة الفوز</div></div>
+      <div class="stat-card"><div class="sc-icon">🃏</div><div class="sc-val">${matches}</div><div class="sc-label">أزواج طابقتها</div></div>
+      <div class="stat-card"><div class="sc-icon">🗺️</div><div class="sc-val">${bestLevel}</div><div class="sc-label">أعلى مستوى</div></div>
+      <div class="stat-card"><div class="sc-icon">⭐</div><div class="sc-val">${totalStars}</div><div class="sc-label">إجمالي النجوم</div></div>
+      <div class="stat-card"><div class="sc-icon">🪙</div><div class="sc-val">${s.coins || 0}</div><div class="sc-label">العملات الحالية</div></div>
+      <div class="stat-card"><div class="sc-icon">🔥</div><div class="sc-val">${s.missionProgress?.maxCombo || 0}x</div><div class="sc-label">أعلى كومبو</div></div>
+    </div>
+    <div style="margin-bottom:16px;">
+      <div style="font-size:13px; color:var(--accent2); margin-bottom:6px; font-weight:700;">🎯 معدل الدقة: ${accuracy}%</div>
+      <div class="accuracy-bar"><div class="accuracy-fill" style="width:${accuracy}%"></div></div>
+    </div>
+    <div style="font-size:13px; color:rgba(222,240,255,0.5); text-align:center;">
+      XP الكلي: <span style="color:var(--accent2); font-weight:900;">${s.xp || 0}</span> |
+      رتبة: <span style="color:var(--accent); font-weight:900;">${RANK_EMOJIS[s.rank||0]} ${RANKS[s.rank||0]}</span>
+    </div>`;
+}
+
+// ======= تحدي يومي =======
+const DAILY_CHALLENGES = [
+  {id:'d1', name:'العب 5 جولات اليوم', icon:'🎮', goal:5, key:'gamesPlayed', reward:300},
+  {id:'d2', name:'فوز بدون أخطاء', icon:'✨', goal:1, key:'perfectWins', reward:500},
+  {id:'d3', name:'طابق 20 زوج', icon:'🃏', goal:20, key:'totalMatches', reward:200},
+  {id:'d4', name:'اعمل كومبو x5', icon:'🔥', goal:5, key:'maxCombo', reward:400},
+  {id:'d5', name:'العب وضع الظلام', icon:'🌑', goal:1, key:'darkGames', reward:350},
+];
+
+function getTodayChallenge() {
+  const dayIdx = new Date().getDay();
+  return DAILY_CHALLENGES[dayIdx % DAILY_CHALLENGES.length];
+}
+
+function updateDailyChallenge() {
+  const ch = getTodayChallenge();
+  const prog = Math.min(ch.goal, state.dailyProgress?.[ch.key] || 0);
+  const pct = (prog / ch.goal) * 100;
+  const done = prog >= ch.goal;
+  const msLeft = getTimeUntilMidnight();
+
+  // أضف زر التحدي في القائمة الرئيسية لو مش موجود
+  let dcEl = document.getElementById('daily-challenge-box');
+  if (!dcEl) {
+    dcEl = document.createElement('div');
+    dcEl.id = 'daily-challenge-box';
+    dcEl.style.cssText = 'margin-bottom:14px;';
+    const playPanel = document.getElementById('tab-play');
+    const startBtn = playPanel?.querySelector('.start-btn');
+    if (startBtn) playPanel.insertBefore(dcEl, startBtn);
+  }
+
+  dcEl.innerHTML = `
+    <div style="background:linear-gradient(135deg,rgba(8,18,26,0.9),rgba(4,10,16,0.9));border:1.5px solid ${done ? 'var(--gold)' : 'rgba(45,212,255,0.4)'};border-radius:16px;padding:14px 16px;">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+        <span style="font-size:22px">${ch.icon}</span>
+        <div style="flex:1">
+          <div style="font-weight:900;font-size:14px;color:${done ? 'var(--gold)' : 'var(--accent2)'}">🏅 تحدي اليوم</div>
+          <div style="font-size:13px;margin-top:2px">${ch.name}</div>
+        </div>
+        <div style="color:var(--gold);font-size:13px;font-weight:700">🪙 ${ch.reward}</div>
+        ${done ? `<button onclick="claimDailyChallenge()" style="background:var(--gold);border:none;border-radius:8px;padding:5px 12px;color:#000;font-weight:900;cursor:pointer;font-family:Tajawal">استلم</button>` : ''}
+      </div>
+      <div style="height:8px;background:rgba(45,212,255,0.15);border-radius:10px;overflow:hidden">
+        <div style="height:100%;width:${pct}%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:10px;transition:width 0.5s"></div>
+      </div>
+      <div style="font-size:11px;color:rgba(222,240,255,0.5);margin-top:4px;display:flex;justify-content:space-between">
+        <span>${prog} / ${ch.goal}</span>
+        <span>⏰ ${msLeft}</span>
+      </div>
+    </div>`;
+}
+
+function getTimeUntilMidnight() {
+  const now = new Date();
+  const midnight = new Date(now); midnight.setHours(24,0,0,0);
+  const diff = midnight - now;
+  const h = Math.floor(diff / 3600000);
+  const m = Math.floor((diff % 3600000) / 60000);
+  return h + 'س ' + m + 'د';
+}
+
+function claimDailyChallenge() {
+  const ch = getTodayChallenge();
+  if (!state.claimedDaily) state.claimedDaily = {};
+  const today = new Date().toDateString();
+  if (state.claimedDaily[today]) return toast('استلمت التحدي ده قبل كده!');
+  state.coins += ch.reward;
+  state.claimedDaily[today] = true;
+  saveState(); updateHeader(); updateDailyChallenge();
+  toast('🎉 تحدي اليوم اتاخد! +' + ch.reward + ' عملة');
+  playSound('achievement');
+}
+
+function updateHeader() {
+  document.getElementById('h-level').textContent = state.level;
+  document.getElementById('h-rank').textContent = RANKS[state.rank];
+  document.getElementById('h-coins').textContent = state.coins;
+  document.getElementById('player-name-display').textContent = state.name;
+  document.getElementById('player-rank-display').textContent = RANK_EMOJIS[state.rank] + ' ' + RANKS[state.rank];
+  document.getElementById('player-avatar').textContent = state.name[0].toUpperCase();
+  document.getElementById('xp-display').textContent = state.xp;
+  const nextRankXP = RANK_XP[Math.min(state.rank + 1, RANK_XP.length - 1)];
+  const currentRankXP = RANK_XP[state.rank];
+  document.getElementById('xp-next').textContent = nextRankXP;
+  const pct = ((state.xp - currentRankXP) / (nextRankXP - currentRankXP)) * 100;
+  document.getElementById('xp-bar-fill').style.width = Math.min(100, Math.max(0, pct)) + '%';
+  document.getElementById('coins-display').textContent = state.coins;
+  document.querySelectorAll('.val').forEach(el => {
+    if (el.id === 'h-coins' || el.id === 'coins-display') el.textContent = state.coins;
+  });
+}
+
+function renderStreak() {
+  const wrap = document.getElementById('streak-wrap');
+  wrap.innerHTML = '';
+  const days = ['السبت','الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة'];
+  const today = new Date().getDay();
+  for (let i = 0; i < 7; i++) {
+    const div = document.createElement('div');
+    div.className = 'streak-day' + (i < state.loginStreak ? ' done' : '') + (i === (state.loginStreak - 1) ? ' today' : '');
+    div.innerHTML = `<span class="streak-icon">${i < state.loginStreak ? '✅' : '⬜'}</span><span style="font-size:9px">${days[i]}</span>`;
+    wrap.appendChild(div);
+  }
+}
+
+function renderModes() {
+  const grid = document.getElementById('modes-grid');
+  grid.innerHTML = '';
+  MODES.forEach(m => {
+    const div = document.createElement('div');
+    div.className = 'mode-card' + (selectedMode === m.id ? ' selected' : '');
+    div.innerHTML = `<span class="mode-icon">${m.icon}</span><div class="mode-name">${m.name}</div><div class="mode-desc">${m.desc}</div>`;
+    div.onclick = () => { selectedMode = m.id; renderModes(); };
+    grid.appendChild(div);
+  });
+}
+
+function renderLevels() {
+  const grid = document.getElementById('levels-grid');
+  grid.innerHTML = '';
+  for (let i = 1; i <= 100; i++) {
+    const btn = document.createElement('button');
+    const completed = state.completedLevels[i];
+    const locked = i > (state.highestLevel || 1) && !completed;
+    btn.className = 'level-btn' + (completed ? ' completed' : '') + (locked ? ' locked' : '') + (i === selectedLevel ? ' current' : '');
+    btn.id = 'lvl-btn-' + i;
+    const stars = completed ? completed.stars : 0;
+    const pairsCount = getLevelPairs(i);
+    btn.innerHTML = `${i}<div class="level-stars">${'⭐'.repeat(stars)}${'☆'.repeat(3-stars)}</div>`;
+    btn.title = pairsCount * 2 + ' بطاقة';
+    if (!locked) btn.onclick = () => { 
+      selectedLevel = i;
+      document.querySelectorAll('.level-btn').forEach(b => b.classList.remove('current'));
+      btn.classList.add('current');
+      const cc = document.getElementById('cards-count');
+      if (cc) cc.textContent = getLevelPairs(i) * 2;
+    };
+    grid.appendChild(btn);
+  }
+  // Auto scroll to current level
+  setTimeout(() => {
+    const cur = document.getElementById('lvl-btn-' + selectedLevel);
+    if (cur) cur.scrollIntoView({behavior:'smooth', block:'center'});
+  }, 100);
+  // Update cards count in start button
+  const cc = document.getElementById('cards-count');
+  if (cc) cc.textContent = getLevelPairs(selectedLevel) * 2;
+}
+
+function renderStore() {
+  const grid = document.getElementById('store-grid');
+  grid.innerHTML = '';
+  STORE_ITEMS.forEach(item => {
+    const owned = (state.owned || []).includes(item.id);
+    const div = document.createElement('div');
+    div.className = 'store-item';
+    div.innerHTML = `
+      <span class="store-icon">${item.icon}</span>
+      <div class="store-name">${item.name}</div>
+      <div class="store-desc">${item.desc}</div>
+      <button class="buy-btn ${owned ? 'owned' : ''}" onclick="buyItem('${item.id}')" ${owned && item.type !== 'powerup' ? 'disabled' : ''}>
+        ${owned && item.type !== 'powerup' ? '✅ مملوك' : item.price === 0 ? '🆓 مجاني' : '🪙 ' + item.price}
+      </button>`;
+    grid.appendChild(div);
+  });
+}
+
+function buyItem(id) {
+  const item = STORE_ITEMS.find(x => x.id === id);
+  if (!item) return;
+  if (!state.owned) state.owned = [];
+  if (item.price > state.coins) return toast('مش عندك فلوس كافية! 💔');
+  if (item.type === 'powerup') {
+    const key = id.replace('_x3', '').replace('extra_', '');
+    state.powerups = state.powerups || {};
+    state.powerups[key] = (state.powerups[key] || 0) + 3;
+    state.coins -= item.price;
+    toast('تم الشراء! 🎉 ' + item.name);
+  } else {
+    state.owned.push(id);
+    state.coins -= item.price;
+    toast('تم الشراء! 🎉 ' + item.name);
+  }
+  saveState();
+  renderStore();
+  updateHeader();
+}
+
+function renderLeaderboard() {
+  const list = document.getElementById('lb-list');
+  let players = [];
+  for (let k in localStorage) {
+    if (k.startsWith('memgame_') && !k.includes('_reg_')) {
+      try {
+        const p = JSON.parse(localStorage[k]);
+        if (p.name) players.push(p);
+      } catch(e) {}
+    }
+  }
+  players.sort((a, b) => (b.xp || 0) - (a.xp || 0));
+  list.innerHTML = '';
+  players.slice(0, 20).forEach((p, i) => {
+    const div = document.createElement('div');
+    div.className = 'lb-row';
+    const rankClass = i === 0 ? 'gold' : i === 1 ? 'silver' : i === 2 ? 'bronze' : '';
+    const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : (i + 1);
+    div.innerHTML = `
+      <div class="lb-rank ${rankClass}">${medal}</div>
+      <div class="lb-name">${p.name}</div>
+      <div class="lb-level">لv.${p.level || 1}</div>
+      <div class="lb-score">${p.xp || 0} XP</div>
+      <div class="lb-rank">${RANKS[p.rank || 0]}</div>`;
+    list.appendChild(div);
+  });
+}
+
+function renderAchievements() {
+  const grid = document.getElementById('ach-grid');
+  grid.innerHTML = '';
+  ACHIEVEMENTS.forEach(a => {
+    const unlocked = (state.achievements || []).includes(a.id);
+    const div = document.createElement('div');
+    div.className = 'ach-item ' + (unlocked ? 'unlocked' : 'locked');
+    div.innerHTML = `<span class="ach-icon">${a.icon}</span><div class="ach-name">${a.name}</div><div class="ach-desc">${a.desc}</div>`;
+    grid.appendChild(div);
+  });
+}
+
+function renderMissions() {
+  const list = document.getElementById('missions-list');
+  list.innerHTML = '';
+  MISSIONS_DATA.forEach(m => {
+    const prog = state.missionProgress?.[m.key] || 0;
+    const pct = Math.min(100, (prog / m.goal) * 100);
+    const done = prog >= m.goal;
+    const div = document.createElement('div');
+    div.className = 'mission-item';
+    div.innerHTML = `
+      <div class="mission-top">
+        <span class="mission-icon">${m.icon}</span>
+        <span class="mission-title">${m.name}</span>
+        <span class="mission-reward">🪙 ${m.reward}</span>
+        ${done ? '<button onclick="claimMission(\''+m.id+'\')" style="background:var(--accent3);border:none;border-radius:8px;padding:4px 10px;color:#fff;cursor:pointer;font-family:Tajawal">استلم</button>' : ''}
+      </div>
+      <div class="mission-bar"><div class="mission-fill" style="width:${pct}%"></div></div>
+      <div class="mission-progress">${prog} / ${m.goal}</div>`;
+    list.appendChild(div);
+  });
+}
+
+function claimMission(id) {
+  const m = MISSIONS_DATA.find(x => x.id === id);
+  if (!m) return;
+  const prog = state.missionProgress?.[m.key] || 0;
+  if (prog < m.goal) return;
+  state.coins += m.reward;
+  state.missionProgress[m.key] = 0;
+  saveState();
+  updateHeader();
+  renderMissions();
+  toast('🎉 تم استلام المكافأة! +' + m.reward + ' عملة');
+}
+
+// ======= GAME START =======
+function startGame() {
+  // Always use the currently selected level (synced with grid)
+  const lvlToPlay = selectedLevel;
+  const pairs = getLevelPairs(lvlToPlay);
+  const time = getLevelTime(lvlToPlay, selectedMode);
+  console.log('Starting level', lvlToPlay, '→ pairs:', pairs, '→ cards:', pairs*2);
+  const allEmojis = [...new Set(EMOJIS.flat())];
+  const emojiSet = shuffleArr(allEmojis);
+
+  let cards = [];
+  const emojis = shuffleArr([...emojiSet]).slice(0, pairs);
+  const isPvp = selectedMode === 'pvp';
+  const isBoss = selectedMode === 'boss';
+
+  emojis.forEach((e, i) => {
+    cards.push({id: i * 2, emoji: e, matched: false, bomb: false});
+    if (selectedMode === 'bombs' && Math.random() < 0.15) {
+      cards.push({id: i * 2 + 1, emoji: '💣', matched: false, bomb: true});
+    } else {
+      cards.push({id: i * 2 + 1, emoji: e, matched: false, bomb: false});
+    }
+  });
+  cards = shuffleArr(cards);
+
+  gameState = {
+    cards,
+    flipped: [],
+    matched: 0,
+    moves: 0,
+    score: 0,
+    combo: 0,
+    timeLeft: time,
+    maxTime: time,
+    mode: selectedMode,
+    level: lvlToPlay,
+    lvl: lvlToPlay,
+    timerInterval: null,
+    frozen: false,
+    pairs,
+    startTime: Date.now(),
+    bossHp: isBoss ? pairs : 0,
+    bossMaxHp: pairs,
+    pvpTurn: 1,
+    pvpScores: [0, 0],
+    errors: 0,
+    perfectGame: true,
+  };
+
+  document.getElementById('board-screen').classList.add('active');
+  document.getElementById('hud-mode').textContent = MODES.find(m => m.id === selectedMode)?.name || selectedMode;
+  document.getElementById('hud-level').textContent = lvlToPlay;
+  document.getElementById('hud-timer-box').style.display = (selectedMode === 'classic' || selectedMode === 'pvp') ? 'none' : 'flex';
+
+  // PVP
+  document.getElementById('pvp-bars').style.display = isPvp ? 'flex' : 'none';
+  if (isPvp) {
+    document.getElementById('pvp-p1-name').textContent = state.name;
+    document.getElementById('pvp-p2-name').textContent = 'لاعب 2';
+    document.getElementById('pvp-p1-score').textContent = '0';
+    document.getElementById('pvp-p2-score').textContent = '0';
+  }
+
+  // Boss
+  document.getElementById('boss-bar').style.display = isBoss ? 'block' : 'none';
+  if (isBoss) {
+    const bossName = BOSS_NAMES[Math.floor(Math.random() * BOSS_NAMES.length)];
+    document.getElementById('boss-name-text').textContent = bossName;
+    document.getElementById('boss-hp-fill').style.width = '100%';
+  }
+
+  renderBoard();
+  if (selectedMode !== 'classic' && selectedMode !== 'pvp') startTimer();
+  updateHUD();
+  playSound('start');
+  setTimeout(() => startBGM(), 500);
+
+  if (selectedMode === 'dark') {
+    setTimeout(() => {
+      document.querySelectorAll('.card.flipped').forEach(c => c.classList.remove('flipped'));
+    }, 2000);
+  }
+}
+
+function getLevelPairs(lvl) {
+  if (lvl <= 1)  return 4;
+  if (lvl <= 7)  return 5;
+  if (lvl <= 13) return 6;
+  if (lvl <= 19) return 7;
+  if (lvl <= 25) return 8;
+  if (lvl <= 31) return 9;
+  if (lvl <= 37) return 10;
+  if (lvl <= 43) return 11;
+  if (lvl <= 49) return 12;
+  if (lvl <= 55) return 13;
+  if (lvl <= 61) return 14;
+  if (lvl <= 67) return 15;
+  if (lvl <= 73) return 16;
+  if (lvl <= 79) return 17;
+  if (lvl <= 85) return 18;
+  if (lvl <= 91) return 19;
+  return 20; // level 92-100 = 40 بطاقة
+}
+
+function getLevelTime(lvl, mode) {
+  if (mode === 'classic' || mode === 'pvp') return 999;
+  const base = 90;
+  const reduction = Math.floor(lvl / 5) * 3;
+  return Math.max(20, base - reduction);
+}
+
+function renderBoard() {
+  const grid = document.getElementById('cards-grid');
+  const pairs = gameState.pairs;
+  const total = pairs * 2;
+
+  // احسب عدد الأعمدة عشان البطاقات تملأ الشاشة بأكبر حجم ممكن
+  const screenW = window.innerWidth;
+  const screenH = window.innerHeight - 50; // مساحة الـ HUD
+
+  // جرب عدة أعمدة واختار الأفضل
+  let bestCols = 4, bestSize = 0;
+  for (let c = 2; c <= total; c++) {
+    const rows = Math.ceil(total / c);
+    const cardW = Math.floor((screenW - (c + 1) * 6) / c);
+    const cardH = Math.floor((screenH - (rows + 1) * 6) / rows);
+    const size = Math.min(cardW, Math.floor(cardH * 0.75)); // aspect ratio 3:4
+    if (size > bestSize) { bestSize = size; bestCols = c; }
+  }
+  const cardSize = Math.min(bestSize, 140); // max 140px
+
+  grid.style.gridTemplateColumns = `repeat(${bestCols}, ${cardSize}px)`;
+  grid.style.gap = '6px';
+  grid.innerHTML = '';
+
+  gameState.cards.forEach((card, idx) => {
+    const wrap = document.createElement('div');
+    wrap.className = 'card-wrap';
+    wrap.style.width = cardSize + 'px';
+    wrap.style.height = Math.floor(cardSize * 4/3) + 'px';
+
+    const cardEl = document.createElement('div');
+    cardEl.className = 'card' + (gameState.mode === 'dark' ? ' flipped' : '');
+    cardEl.id = 'card-' + idx;
+
+    const groupIdx = card.bomb ? 2 : (idx % 5);
+    cardEl.innerHTML = `
+      <div class="card-face card-back">
+        <div class="card-back-pattern"></div>
+        <div class="card-back-logo">🃏</div>
+      </div>
+      <div class="card-face card-front group-${groupIdx}" id="front-${idx}">
+        <span class="card-emoji" style="font-size:${Math.max(18, Math.min(40, cardSize * 0.38))}px">${card.bomb ? '💣' : card.emoji}</span>
+        <span class="card-label">${card.bomb ? '💥قنبلة' : ''}</span>
+      </div>`;
+
+    wrap.onclick = () => flipCard(idx);
+    wrap.appendChild(cardEl);
+    grid.appendChild(wrap);
+
+    if (gameState.mode === 'dark') {
+      setTimeout(() => { cardEl.classList.remove('flipped'); }, 2500);
+    }
+  });
+}
+
+function flipCard(idx) {
+  const card = gameState.cards[idx];
+  const cardEl = document.getElementById('card-' + idx);
+  if (!cardEl || card.matched) return;
+  if (cardEl.classList.contains('flipped') || cardEl.classList.contains('matched')) return;
+  if (gameState.flipped.length >= 2) return;
+
+  playSound('flip');
+  cardEl.classList.add('flipped');
+  gameState.flipped.push(idx);
+
+  if (gameState.mode === 'crazy' && Math.random() < 0.2) {
+    setTimeout(shuffleCrazyCards, 300);
+  }
+
+  if (gameState.flipped.length === 2) {
+    gameState.moves++;
+    updateHUD();
+    checkMatch();
+  }
+}
+
+function checkMatch() {
+  const [a, b] = gameState.flipped;
+  const cardA = gameState.cards[a];
+  const cardB = gameState.cards[b];
+  const elA = document.getElementById('card-' + a);
+  const elB = document.getElementById('card-' + b);
+
+  if (cardA.bomb || cardB.bomb) {
+    setTimeout(() => {
+      playSound('bomb');
+      elA.classList.remove('flipped');
+      elB.classList.remove('flipped');
+      gameState.flipped = [];
+      if (gameState.mode === 'bombs' || gameState.mode === 'survival') {
+        gameState.score = Math.max(0, gameState.score - 50);
+        gameState.combo = 0;
+        gameState.errors++;
+        gameState.perfectGame = false;
+        if (gameState.mode === 'survival') {
+          gameState.timeLeft = Math.max(0, gameState.timeLeft - 10);
+        }
+        toast('💥 قنبلة! -50 نقطة');
+        updateHUD();
+      }
+      if (gameState.mode === 'pvp') switchPvpTurn();
+    }, 600);
+    return;
+  }
+
+  if (cardA.emoji === cardB.emoji) {
+    // Match!
+    setTimeout(() => {
+      playSound('match');
+      elA.classList.add('matched');
+      elB.classList.add('matched');
+      elA.querySelector('.card-front').classList.add('matched-card');
+      elB.querySelector('.card-front').classList.add('matched-card');
+      cardA.matched = true;
+      cardB.matched = true;
+      gameState.matched++;
+      gameState.combo++;
+      gameState.flipped = [];
+
+      const comboBonus = gameState.combo * 10;
+      const baseScore = 100 + comboBonus;
+      gameState.score += baseScore;
+
+      state.missionProgress = state.missionProgress || {};
+      state.missionProgress.totalMatches = (state.missionProgress.totalMatches || 0) + 1;
+
+      if (gameState.mode === 'pvp') {
+        gameState.pvpScores[gameState.pvpTurn - 1]++;
+        document.getElementById('pvp-p' + gameState.pvpTurn + '-score').textContent = gameState.pvpScores[gameState.pvpTurn - 1];
+        // PVP: if matched, same player continues
+      }
+
+      if (gameState.mode === 'boss') {
+        gameState.bossHp--;
+        const pct = (gameState.bossHp / gameState.bossMaxHp) * 100;
+        document.getElementById('boss-hp-fill').style.width = pct + '%';
+        playSound('boss_hit');
+        // تحديث مرحلة البوس
+        const bossEl = document.getElementById('boss-emoji');
+        const phaseEl = document.getElementById('boss-phase-txt');
+        if (pct > 66) { bossEl.textContent = '👹'; phaseEl.textContent = 'مرحلة 1'; }
+        else if (pct > 33) { bossEl.textContent = '😡'; phaseEl.textContent = '⚠️ مرحلة 2 - غاضب!'; bossEl.classList.add('boss-attacking'); setTimeout(()=>bossEl.classList.remove('boss-attacking'),600); }
+        else if (pct > 0) { bossEl.textContent = '🔥'; phaseEl.textContent = '💀 مرحلة 3 - هياج!'; document.getElementById('board-screen').classList.add('screen-shake'); setTimeout(()=>document.getElementById('board-screen').classList.remove('screen-shake'),400); }
+      }
+
+      if (gameState.combo >= 2) showCombo(gameState.combo);
+      if (gameState.combo > (state.missionProgress?.maxCombo || 0)) {
+        state.missionProgress.maxCombo = gameState.combo;
+      }
+
+      spawnMatchParticles(elA);
+      updateHUD();
+
+      if (gameState.matched === gameState.pairs) {
+        setTimeout(winGame, 600);
+      }
+    }, 400);
+  } else {
+    // No match
+    setTimeout(() => {
+      playSound('flip');
+      elA.classList.remove('flipped');
+      elB.classList.remove('flipped');
+      elA.classList.add('wrong-shake');
+      elB.classList.add('wrong-shake');
+      setTimeout(() => { elA.classList.remove('wrong-shake'); elB.classList.remove('wrong-shake'); }, 500);
+      gameState.flipped = [];
+      gameState.combo = 0;
+      gameState.errors++;
+      gameState.perfectGame = false;
+      if (gameState.mode === 'survival') {
+        gameState.timeLeft = Math.max(0, gameState.timeLeft - 5);
+        toast('💔 خطأ! -5 ثانية');
+      }
+      updateHUD();
+      if (gameState.mode === 'pvp') switchPvpTurn();
+    }, 700);
+  }
+}
+
+function switchPvpTurn() {
+  gameState.pvpTurn = gameState.pvpTurn === 1 ? 2 : 1;
+  document.getElementById('pvp-p1-bar').classList.toggle('active-turn', gameState.pvpTurn === 1);
+  document.getElementById('pvp-p2-bar').classList.toggle('active-turn', gameState.pvpTurn === 2);
+  toast(gameState.pvpTurn === 1 ? '🎮 دور ' + state.name : '🎮 دور لاعب 2');
+}
+
+function shuffleCrazyCards() {
+  const unmatched = gameState.cards.filter(c => !c.matched);
+  const positions = unmatched.map(c => c.id);
+  for (let i = positions.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [positions[i], positions[j]] = [positions[j], positions[i]];
+  }
+  // visually shuffle (just re-render)
+  gameState.cards = shuffleArr(gameState.cards);
+  renderBoard();
+}
+
+function startTimer() {
+  if (gameState.timerInterval) clearInterval(gameState.timerInterval);
+  gameState.timerInterval = setInterval(() => {
+    if (gameState.frozen) return;
+    gameState.timeLeft -= 0.1;
+    const pct = (gameState.timeLeft / gameState.maxTime) * 100;
+    document.getElementById('timer-bar').style.width = pct + '%';
+    document.getElementById('hud-timer').textContent = Math.ceil(gameState.timeLeft);
+    if (gameState.timeLeft <= 0) {
+      clearInterval(gameState.timerInterval);
+      loseGame();
+    }
+  }, 100);
+}
+
+function updateHUD() {
+  document.getElementById('hud-moves').textContent = gameState.moves;
+  document.getElementById('hud-score').textContent = gameState.score;
+  document.getElementById('hud-combo').textContent = 'x' + Math.max(1, gameState.combo);
+  if (gameState.timeLeft < gameState.maxTime) {
+    document.getElementById('hud-timer').textContent = Math.ceil(gameState.timeLeft);
+  }
+}
+
+function winGame() {
+  clearInterval(gameState.timerInterval);
+  stopBGM();
+  playSound('win');
+
+  const time = Math.floor((Date.now() - gameState.startTime) / 1000);
+  const movesBonus = Math.max(0, 200 - gameState.moves * 5);
+  const timeBonus = gameState.mode !== 'classic' ? Math.floor(gameState.timeLeft * 3) : 0;
+  const totalScore = gameState.score + movesBonus + timeBonus;
+
+  const stars = gameState.errors === 0 ? 3 : gameState.errors <= 3 ? 2 : 1;
+  const xpGain = (gameState.level * 10) + (stars * 20) + Math.floor(totalScore / 10);
+  const coinGain = (gameState.level * 5) + (stars * 10);
+
+  state.xp += xpGain;
+  state.coins += coinGain;
+  state.missionProgress = state.missionProgress || {};
+  state.missionProgress.wins = (state.missionProgress.wins || 0) + 1;
+  state.missionProgress.gamesPlayed = (state.missionProgress.gamesPlayed || 0) + 1;
+  state.totalGames = (state.totalGames || 0) + 1;
+
+  // Save level progress
+  const wonLevel = gameState.lvl || gameState.level || 1;
+  const prev = state.completedLevels[wonLevel];
+  if (!prev || stars > prev.stars) {
+    state.completedLevels[wonLevel] = {stars, score: totalScore};
+  }
+  if (wonLevel >= (state.highestLevel || 1)) {
+    state.highestLevel = wonLevel + 1;
+  }
+  selectedLevel = Math.min(100, wonLevel + 1);
+
+  checkRankUp();
+  checkAchievements(stars, time);
+  // تحديث التحديات اليومية
+  if (!state.dailyProgress) state.dailyProgress = {};
+  state.dailyProgress.gamesPlayed = (state.dailyProgress.gamesPlayed || 0) + 1;
+  state.dailyProgress.totalMatches = (state.dailyProgress.totalMatches || 0) + gameState.matched;
+  if (gameState.perfectGame) state.dailyProgress.perfectWins = (state.dailyProgress.perfectWins || 0) + 1;
+  if (gameState.combo >= 5) state.dailyProgress.maxCombo = Math.max(state.dailyProgress.maxCombo || 0, gameState.combo);
+  if (gameState.mode === 'dark') state.dailyProgress.darkGames = (state.dailyProgress.darkGames || 0) + 1;
+  // إضافة إلى الإحصائيات الكلية
+  if (!state.errors) state.errors = 0;
+  state.errors += gameState.errors || 0;
+  saveState();
+
+  // Show result
+  const overlay = document.getElementById('result-overlay');
+  overlay.classList.add('active');
+  document.getElementById('result-emoji').textContent = stars === 3 ? '🎉' : stars === 2 ? '😊' : '👍';
+  document.getElementById('result-title').textContent = gameState.mode === 'pvp' ?
+    (gameState.pvpScores[0] > gameState.pvpScores[1] ? '🎮 ' + state.name + ' فاز!' : '🎮 لاعب 2 فاز!') : 'فزت! 🎉';
+
+  const starsEl = document.getElementById('result-stars');
+  starsEl.innerHTML = Array(3).fill(0).map((_, i) => `<span class="star ${i < stars ? '' : 'empty'}">${i < stars ? '⭐' : '☆'}</span>`).join('');
+
+  document.getElementById('result-stats').innerHTML = `
+    <div class="result-stat"><span class="rs-val">${totalScore}</span>النقاط</div>
+    <div class="result-stat"><span class="rs-val">+${xpGain}</span>XP</div>
+    <div class="result-stat"><span class="rs-val">+${coinGain}</span>🪙</div>
+    <div class="result-stat"><span class="rs-val">${gameState.moves}</span>حركة</div>
+    <div class="result-stat"><span class="rs-val">${time}ث</span>الوقت</div>`;
+
+  renderAll();
+  launchConfetti();
+}
+
+function loseGame() {
+  clearInterval(gameState.timerInterval);
+  stopBGM();
+  playSound('lose');
+  state.missionProgress = state.missionProgress || {};
+  state.missionProgress.gamesPlayed = (state.missionProgress.gamesPlayed || 0) + 1;
+  saveState();
+
+  const overlay = document.getElementById('result-overlay');
+  overlay.classList.add('active');
+  document.getElementById('result-emoji').textContent = '💀';
+  document.getElementById('result-title').textContent = 'انتهى الوقت!';
+  document.getElementById('result-stars').innerHTML = '☆☆☆';
+  document.getElementById('result-stats').innerHTML = `
+    <div class="result-stat"><span class="rs-val">${gameState.score}</span>النقاط</div>
+    <div class="result-stat"><span class="rs-val">${gameState.matched}</span>أزواج</div>`;
+}
+
+function checkRankUp() {
+  const newRank = RANK_XP.findIndex((x, i) => i === RANK_XP.length - 1 || state.xp < RANK_XP[i + 1]);
+  if (newRank > state.rank) {
+    state.rank = newRank;
+    toast('🎉 رتبة جديدة: ' + RANK_EMOJIS[newRank] + ' ' + RANKS[newRank] + '!');
+    playSound('rankup');
+  }
+  // Level
+  const newLevel = Math.floor(state.xp / 100) + 1;
+  if (newLevel > state.level) {
+    state.level = Math.min(100, newLevel);
+    toast('⭐ وصلت مستوى ' + state.level + '!');
+  }
+}
+
+function checkAchievements(stars, time) {
+  if (!state.achievements) state.achievements = [];
+  const unlock = (id) => {
+    if (!state.achievements.includes(id)) {
+      state.achievements.push(id);
+      const ach = ACHIEVEMENTS.find(a => a.id === id);
+      if (ach) {
+        setTimeout(() => toast('🎖️ إنجاز جديد: ' + ach.name + ' ' + ach.icon), 1500);
+        playSound('achievement');
+      }
+    }
+  };
+
+  unlock('first_win');
+  if (state.level >= 10) unlock('level10');
+  if (state.level >= 50) unlock('level50');
+  if (state.level >= 100) unlock('level100');
+  if (state.coins >= 1000) unlock('coins1000');
+  if (gameState.mode === 'boss') unlock('boss_kill');
+  if (gameState.mode === 'dark') unlock('dark_win');
+  if (gameState.mode === 'pvp' && gameState.pvpScores[0] > gameState.pvpScores[1]) unlock('pvp_win');
+  if (gameState.mode === 'survival') unlock('survival_win');
+  if (stars === 3 && gameState.perfectGame) unlock('perfect');
+  if (time < 30) unlock('speed');
+  if ((state.missionProgress?.maxCombo || 0) >= 5) unlock('combo5');
+}
+
+function nextLevel() {
+  document.getElementById('result-overlay').classList.remove('active');
+  // selectedLevel اتحدث في winGame للمستوى الجديد
+  startGame();
+}
+
+function replayLevel() {
+  selectedLevel = gameState.lvl || gameState.level; // replay same level
+  document.getElementById('result-overlay').classList.remove('active');
+  startGame();
+}
+
+function exitGame() {
+  clearInterval(gameState.timerInterval);
+  stopBGM();
+  document.getElementById('board-screen').classList.remove('active');
+  document.getElementById('result-overlay').classList.remove('active');
+  renderAll();
+}
+
+// ======= POWERUPS =======
+function usePowerup(type) {
+  if (type === 'reveal') {
+    if (state.coins < 50) return toast('مش عندك فلوس كافية!');
+    state.coins -= 50;
+    document.querySelectorAll('.card:not(.flipped):not(.matched)').forEach(c => c.classList.add('flipped'));
+    setTimeout(() => {
+      document.querySelectorAll('.card.flipped:not(.matched)').forEach(c => {
+        if (!gameState.cards[parseInt(c.id.replace('card-', ''))].matched) c.classList.remove('flipped');
+      });
+    }, 2000);
+    toast('👁️ تم الكشف المؤقت!');
+  } else if (type === 'delete') {
+    if (state.coins < 80) return toast('مش عندك فلوس كافية!');
+    state.coins -= 80;
+    const unmatched = gameState.cards.filter(c => !c.matched);
+    if (unmatched.length >= 2) {
+      const emoji = unmatched[Math.floor(Math.random() * unmatched.length)].emoji;
+      gameState.cards.forEach((c, i) => {
+        if (c.emoji === emoji && !c.matched) {
+          c.matched = true;
+          const el = document.getElementById('card-' + i);
+          if (el) { el.classList.add('matched', 'flipped'); el.querySelector('.card-front').classList.add('matched-card'); }
+          gameState.matched++;
+        }
+      });
+      if (gameState.matched >= gameState.pairs) setTimeout(winGame, 500);
+    }
+    toast('💣 تم حذف زوج!');
+  } else if (type === 'freeze') {
+    if (state.coins < 60) return toast('مش عندك فلوس كافية!');
+    state.coins -= 60;
+    gameState.frozen = true;
+    toast('❄️ الوقت متجمد لـ 10 ثواني!');
+    setTimeout(() => { gameState.frozen = false; toast('❄️ انتهى التجميد!'); }, 10000);
+  } else if (type === 'shuffle') {
+    if (state.coins < 40) return toast('مش عندك فلوس كافية!');
+    state.coins -= 40;
+    shuffleCrazyCards();
+    toast('🔀 تم الخلط!');
+  }
+  updateHeader();
+  saveState();
+}
+
+// ======= WHEEL =======
+function checkSpinCooldown() {
+  const now = Date.now();
+  const last = state.lastSpin || 0;
+  const diff = now - last;
+  const cd = 24 * 60 * 60 * 1000;
+  const btn = document.getElementById('spin-btn');
+  const cdEl = document.getElementById('spin-cd');
+  if (diff < cd) {
+    btn.disabled = true;
+    const remaining = Math.ceil((cd - diff) / (1000 * 60 * 60));
+    cdEl.textContent = 'تقدر تدور تاني بعد ' + remaining + ' ساعة';
+  } else {
+    btn.disabled = false;
+    cdEl.textContent = 'دور دلوقتي!';
+  }
+}
+
+function spinWheel() {
+  const btn = document.getElementById('spin-btn');
+  btn.disabled = true;
+  const prize = WHEEL_PRIZES[Math.floor(Math.random() * WHEEL_PRIZES.length)];
+  const idx = WHEEL_PRIZES.indexOf(prize);
+  const deg = 360 * 5 + (idx * 45) + 22;
+  const wheel = document.getElementById('spin-wheel');
+  wheel.style.transition = 'transform 4s cubic-bezier(0.17, 0.67, 0.12, 0.99)';
+  wheel.style.transform = 'rotate(' + deg + 'deg)';
+  playSound('wheel');
+
+  setTimeout(() => {
+    document.getElementById('spin-result').textContent = '🎉 فزت بـ ' + prize.label + '!';
+    if (prize.type === 'coins') { state.coins += prize.value; toast('🪙 +' + prize.value + ' عملة!'); }
+    else if (prize.type === 'xp') { state.xp += prize.value; checkRankUp(); toast('⭐ +' + prize.value + ' XP!'); }
+    else if (prize.type === 'powerup_reveal') toast('👁️ كشف مؤقت مجاني!');
+    else toast('حاول تاني! 😅');
+    state.lastSpin = Date.now();
+    saveState();
+    updateHeader();
+    checkSpinCooldown();
+  }, 4100);
+}
+
+// ======= ONLINE (Simulated) =======
+const FAKE_PLAYERS = [
+  {name:'ZeyadKing', level:47, rank:4, mode:'time'},
+  {name:'SaraLegend', level:83, rank:6, mode:'classic'},
+  {name:'OmarPro', level:29, rank:3, mode:'boss'},
+  {name:'NourStar', level:61, rank:5, mode:'dark'},
+  {name:'AhmedX', level:15, rank:2, mode:'pvp'},
+  {name:'MayaFire', level:95, rank:7, mode:'survival'},
+];
+
+const FAKE_MESSAGES = [
+  '🔥 حاولت مستوى 80 وأنهيته في ثانية!',
+  '💀 وضع البقاء صعب جداً هه',
+  '🏆 أي حد بيلعب معايا؟',
+  '⭐ تعالوا نلعب 1v1!',
+  '🎮 اللعبة دي قلعتني!',
+  '🃏 الكومبو x8 ده هيجنن!',
+];
+
+let fakePlayerInterval;
+
+function simulateOnlinePlayers() {
+  renderOnlinePlayers();
+  clearInterval(fakePlayerInterval);
+  fakePlayerInterval = setInterval(() => {
+    const msg = FAKE_MESSAGES[Math.floor(Math.random() * FAKE_MESSAGES.length)];
+    const player = FAKE_PLAYERS[Math.floor(Math.random() * FAKE_PLAYERS.length)];
+    addChatMsg(player.name, msg, false);
+  }, 8000);
+}
+
+function renderOnlinePlayers() {
+  const list = document.getElementById('online-players-list');
+  list.innerHTML = '';
+  const allPlayers = [{name: state.name, level: state.level, rank: state.rank, mode: 'في القائمة'}, ...FAKE_PLAYERS];
+  allPlayers.forEach(p => {
+    const div = document.createElement('div');
+    div.className = 'player-row';
+    const isMe = p.name === state.name;
+    div.innerHTML = `
+      <div class="online-dot"></div>
+      <div class="pr-name">${p.name}${isMe ? ' (أنت)' : ''}</div>
+      <div class="pr-level">Lv.${p.level}</div>
+      <div class="pr-rank">${RANKS[p.rank || 0]}</div>
+      ${!isMe ? `<div class="pr-actions">
+        <button class="pr-btn" onclick="openDM('${p.name}')">💬 رسالة</button>
+        <button class="pr-btn" onclick="challengePlayer('${p.name}')">⚔️ تحدٍ</button>
+      </div>` : ''}`;
+    list.appendChild(div);
+  });
+}
+
+function addChatMsg(sender, text, isMe) {
+  const chat = document.getElementById('global-chat');
+  const div = document.createElement('div');
+  div.className = 'chat-msg' + (isMe ? ' me' : '');
+  div.innerHTML = `
+    <div class="chat-avatar">${sender[0]}</div>
+    <div class="chat-bubble">
+      <div class="chat-sender">${sender}</div>
+      ${text}
+    </div>`;
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function addSystemChat(msg) {
+  const chat = document.getElementById('global-chat');
+  const div = document.createElement('div');
+  div.style.cssText = 'text-align:center;font-size:12px;color:var(--accent2);padding:4px;';
+  div.textContent = '— ' + msg + ' —';
+  chat.appendChild(div);
+}
+
+function sendChat() {
+  const input = document.getElementById('chat-input');
+  const text = input.value.trim();
+  if (!text) return;
+  addChatMsg(state.name, text, true);
+  input.value = '';
+}
+
+let dmTarget = '';
+
+function openDM(name) {
+  dmTarget = name;
+  document.getElementById('dm-title').textContent = '💬 ' + name;
+  document.getElementById('dm-panel').classList.add('open');
+  document.getElementById('dm-body').innerHTML = '';
+}
+
+function closeDM() {
+  document.getElementById('dm-panel').classList.remove('open');
+}
+
+function sendDM() {
+  const input = document.getElementById('dm-input');
+  const text = input.value.trim();
+  if (!text) return;
+  const body = document.getElementById('dm-body');
+  const div = document.createElement('div');
+  div.className = 'chat-msg me';
+  div.innerHTML = `<div class="chat-avatar">${state.name[0]}</div><div class="chat-bubble"><div class="chat-sender">أنت</div>${text}</div>`;
+  body.appendChild(div);
+  input.value = '';
+  body.scrollTop = body.scrollHeight;
+
+  setTimeout(() => {
+    const replies = ['هههه 😂', 'تمام يسطا!', '👍', 'أنا شغال دلوقتي يسطا', 'جبت الكلام!', '🔥🔥', 'حلو!'];
+    const reply = document.createElement('div');
+    reply.className = 'chat-msg';
+    reply.innerHTML = `<div class="chat-avatar">${dmTarget[0]}</div><div class="chat-bubble"><div class="chat-sender">${dmTarget}</div>${replies[Math.floor(Math.random()*replies.length)]}</div>`;
+    body.appendChild(reply);
+    body.scrollTop = body.scrollHeight;
+  }, 1500 + Math.random() * 2000);
+}
+
+function challengePlayer(name) {
+  toast('⚔️ تم إرسال تحدي لـ ' + name + '!');
+  selectedMode = 'pvp';
+  renderModes();
+  showTab('play');
+}
+
+// ======= UI HELPERS =======
+function showTab(id) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  event?.target?.classList.add('active');
+}
+
+function toggleThemePanel() {
+  const panel = document.getElementById('theme-panel');
+  panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
+}
+
+function setTheme(name) {
+  document.body.className = name === 'default' ? '' : 'theme-' + name;
+  document.querySelectorAll('.theme-opt').forEach(o => o.classList.remove('active'));
+  event.target.closest('.theme-opt').classList.add('active');
+  document.getElementById('theme-panel').style.display = 'none';
+  toast('🎨 تم تغيير الثيم!');
+}
+
+function toast(msg) {
+  const container = document.getElementById('toast-container');
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.textContent = msg;
+  container.appendChild(t);
+  setTimeout(() => t.remove(), 3000);
+}
+
+function showCombo(n) {
+  const el = document.getElementById('combo-display');
+  const div = document.createElement('div');
+  div.className = 'combo-text';
+  div.textContent = 'COMBO x' + n + '! 🔥';
+  el.appendChild(div);
+  setTimeout(() => div.remove(), 1000);
+  playSound('combo');
+}
+
+// ======= PARTICLES =======
+function startParticles() {
+  const canvas = document.getElementById('particles');
+  const ctx = canvas.getContext('2d');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+
+  const particles = Array.from({length: 80}, () => ({
+    x: Math.random() * canvas.width,
+    y: Math.random() * canvas.height,
+    r: Math.random() * 2 + 0.5,
+    dx: (Math.random() - 0.5) * 0.4,
+    dy: (Math.random() - 0.5) * 0.4,
+    alpha: Math.random() * 0.6 + 0.2,
+    color: ['#2dd4ff', '#00eaff', '#ff2d78', '#ffd700'][Math.floor(Math.random() * 4)],
+  }));
+
+  function animate() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    particles.forEach(p => {
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = p.color + Math.floor(p.alpha * 255).toString(16).padStart(2, '0');
+      ctx.fill();
+      p.x += p.dx; p.y += p.dy;
+      if (p.x < 0 || p.x > canvas.width) p.dx *= -1;
+      if (p.y < 0 || p.y > canvas.height) p.dy *= -1;
+    });
+    requestAnimationFrame(animate);
+  }
+  animate();
+
+  window.addEventListener('resize', () => {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  });
+}
+
+function spawnMatchParticles(el) {
+  const rect = el.getBoundingClientRect();
+  const cx = rect.left + rect.width / 2;
+  const cy = rect.top + rect.height / 2;
+  for (let i = 0; i < 12; i++) {
+    const p = document.createElement('div');
+    p.style.cssText = `position:fixed;left:${cx}px;top:${cy}px;width:8px;height:8px;border-radius:50%;background:${['#00eaff','#2dd4ff','#ffd700','#ff2d78'][i%4]};pointer-events:none;z-index:9999;`;
+    document.body.appendChild(p);
+    const angle = (i / 12) * Math.PI * 2;
+    const dist = 60 + Math.random() * 40;
+    const tx = Math.cos(angle) * dist;
+    const ty = Math.sin(angle) * dist;
+    p.animate([
+      {transform:'translate(-50%,-50%) scale(1)',opacity:1},
+      {transform:`translate(calc(-50% + ${tx}px), calc(-50% + ${ty}px)) scale(0)`,opacity:0}
+    ], {duration:600, easing:'ease-out'}).onfinish = () => p.remove();
+  }
+}
+
+function launchConfetti() {
+  const canvas = document.createElement('canvas');
+  canvas.style.cssText = 'position:fixed;inset:0;z-index:499;pointer-events:none;';
+  canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+  document.body.appendChild(canvas);
+  const ctx = canvas.getContext('2d');
+  const confetti = Array.from({length:150}, () => ({
+    x: Math.random()*canvas.width, y: -20, w: 8+Math.random()*8, h: 6+Math.random()*6,
+    dy: 3+Math.random()*4, dx: (Math.random()-0.5)*3, rot: Math.random()*360,
+    drot: (Math.random()-0.5)*8,
+    color: ['#2dd4ff','#00eaff','#ff2d78','#ffd700','#00ff88'][Math.floor(Math.random()*5)]
+  }));
+  let frames = 0;
+  const anim = setInterval(() => {
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    confetti.forEach(c => {
+      ctx.save(); ctx.translate(c.x,c.y); ctx.rotate(c.rot*Math.PI/180);
+      ctx.fillStyle = c.color; ctx.fillRect(-c.w/2,-c.h/2,c.w,c.h);
+      ctx.restore();
+      c.x+=c.dx; c.y+=c.dy; c.rot+=c.drot;
+    });
+    if (++frames > 120) { clearInterval(anim); canvas.remove(); }
+  }, 16);
+}
+
+// ======= SOUND ENGINE =======
+let audioCtx;
+let bgmGain, bgmOsc1, bgmOsc2, bgmRunning = false;
+let sfxVolume = 0.18;
+
+function getAudioCtx() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  return audioCtx;
+}
+
+function playSound(type) {
+  try {
+    const ctx = getAudioCtx();
+    if (ctx.state === 'suspended') ctx.resume();
+    const t = ctx.currentTime;
+
+    const sounds = {
+      flip: () => {
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.connect(g); g.connect(ctx.destination);
+        o.type = 'sine'; o.frequency.setValueAtTime(420, t);
+        o.frequency.exponentialRampToValueAtTime(280, t + 0.08);
+        g.gain.setValueAtTime(sfxVolume, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
+        o.start(t); o.stop(t + 0.15);
+      },
+      match: () => {
+        [523, 659, 784, 1047].forEach((f, i) => {
+          const o = ctx.createOscillator(), g = ctx.createGain();
+          o.connect(g); g.connect(ctx.destination);
+          o.type = 'sine'; o.frequency.value = f;
+          g.gain.setValueAtTime(sfxVolume * 0.8, t + i * 0.07);
+          g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.07 + 0.2);
+          o.start(t + i * 0.07); o.stop(t + i * 0.07 + 0.25);
+        });
+      },
+      win: () => {
+        const melody = [523,659,784,1047,1319,1047,1319,1568];
+        melody.forEach((f, i) => {
+          const o = ctx.createOscillator(), g = ctx.createGain();
+          o.connect(g); g.connect(ctx.destination);
+          o.type = i % 2 === 0 ? 'sine' : 'triangle'; o.frequency.value = f;
+          g.gain.setValueAtTime(sfxVolume, t + i * 0.1);
+          g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.1 + 0.25);
+          o.start(t + i * 0.1); o.stop(t + i * 0.1 + 0.3);
+        });
+      },
+      lose: () => {
+        [400,320,240,160,100].forEach((f, i) => {
+          const o = ctx.createOscillator(), g = ctx.createGain();
+          o.connect(g); g.connect(ctx.destination);
+          o.type = 'sawtooth'; o.frequency.value = f;
+          g.gain.setValueAtTime(sfxVolume * 0.7, t + i * 0.12);
+          g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.12 + 0.2);
+          o.start(t + i * 0.12); o.stop(t + i * 0.12 + 0.25);
+        });
+      },
+      combo: () => {
+        const base = [600, 800, 1000, 1200, 1500];
+        base.forEach((f, i) => {
+          const o = ctx.createOscillator(), g = ctx.createGain();
+          o.connect(g); g.connect(ctx.destination);
+          o.type = 'sine'; o.frequency.value = f;
+          g.gain.setValueAtTime(sfxVolume * 1.1, t + i * 0.06);
+          g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.06 + 0.15);
+          o.start(t + i * 0.06); o.stop(t + i * 0.06 + 0.2);
+        });
+      },
+      bomb: () => {
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        const buf = ctx.createBuffer(1, ctx.sampleRate * 0.3, ctx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.08));
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+        const gn = ctx.createGain();
+        gn.gain.setValueAtTime(sfxVolume * 1.5, t);
+        gn.gain.exponentialRampToValueAtTime(0.001, t + 0.3);
+        src.connect(gn); gn.connect(ctx.destination);
+        src.start(t);
+      },
+      start: () => {
+        [300, 500, 700, 900].forEach((f, i) => {
+          const o = ctx.createOscillator(), g = ctx.createGain();
+          o.connect(g); g.connect(ctx.destination);
+          o.type = 'square'; o.frequency.value = f;
+          g.gain.setValueAtTime(sfxVolume * 0.4, t + i * 0.08);
+          g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.08 + 0.1);
+          o.start(t + i * 0.08); o.stop(t + i * 0.08 + 0.15);
+        });
+      },
+      achievement: () => {
+        [800,1000,1200,1500,2000].forEach((f, i) => {
+          const o = ctx.createOscillator(), g = ctx.createGain();
+          o.connect(g); g.connect(ctx.destination);
+          o.type = 'sine'; o.frequency.value = f;
+          g.gain.setValueAtTime(sfxVolume, t + i * 0.09);
+          g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.09 + 0.2);
+          o.start(t + i * 0.09); o.stop(t + i * 0.09 + 0.25);
+        });
+      },
+      rankup: () => {
+        const melody = [400,500,600,700,800,700,800,1000];
+        melody.forEach((f, i) => {
+          const o = ctx.createOscillator(), g = ctx.createGain();
+          o.connect(g); g.connect(ctx.destination);
+          o.type = 'triangle'; o.frequency.value = f;
+          g.gain.setValueAtTime(sfxVolume, t + i * 0.08);
+          g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.08 + 0.15);
+          o.start(t + i * 0.08); o.stop(t + i * 0.08 + 0.2);
+        });
+      },
+      wheel: () => {
+        for (let i = 0; i < 20; i++) {
+          const o = ctx.createOscillator(), g = ctx.createGain();
+          o.connect(g); g.connect(ctx.destination);
+          o.type = 'sine';
+          o.frequency.value = 200 + Math.random() * 600;
+          const st = t + i * 0.12;
+          g.gain.setValueAtTime(sfxVolume * 0.3, st);
+          g.gain.exponentialRampToValueAtTime(0.001, st + 0.1);
+          o.start(st); o.stop(st + 0.15);
+        }
+      },
+      login: () => {
+        [400,600,800,1000].forEach((f, i) => {
+          const o = ctx.createOscillator(), g = ctx.createGain();
+          o.connect(g); g.connect(ctx.destination);
+          o.type = 'sine'; o.frequency.value = f;
+          g.gain.setValueAtTime(sfxVolume * 0.6, t + i * 0.1);
+          g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.1 + 0.2);
+          o.start(t + i * 0.1); o.stop(t + i * 0.1 + 0.25);
+        });
+      },
+      boss_hit: () => {
+        [150, 120, 80].forEach((f, i) => {
+          const o = ctx.createOscillator(), g = ctx.createGain();
+          o.connect(g); g.connect(ctx.destination);
+          o.type = 'sawtooth'; o.frequency.value = f;
+          g.gain.setValueAtTime(sfxVolume * 1.2, t + i * 0.05);
+          g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.05 + 0.15);
+          o.start(t + i * 0.05); o.stop(t + i * 0.05 + 0.2);
+        });
+      }
+    };
+
+    if (sounds[type]) sounds[type]();
+  } catch(e) {}
+}
+
+// ======= موسيقى خلفية =======
+let bgmInterval;
+function startBGM() {
+  if (bgmRunning) return;
+  bgmRunning = true;
+  try {
+    const ctx = getAudioCtx();
+    if (ctx.state === 'suspended') ctx.resume();
+    const notes = [261, 293, 329, 349, 392, 440, 493, 523];
+    const pattern = [0,2,4,7,4,2,0,5,3,2,0,4,2,0,7,5];
+    let step = 0;
+    bgmInterval = setInterval(() => {
+      if (!bgmRunning) return;
+      try {
+        const ctx2 = getAudioCtx();
+        const o = ctx2.createOscillator();
+        const g = ctx2.createGain();
+        const filter = ctx2.createBiquadFilter();
+        filter.type = 'lowpass'; filter.frequency.value = 800;
+        o.connect(filter); filter.connect(g); g.connect(ctx2.destination);
+        o.type = 'triangle';
+        o.frequency.value = notes[pattern[step % pattern.length]] * 0.5;
+        g.gain.setValueAtTime(0.04, ctx2.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, ctx2.currentTime + 0.3);
+        o.start(ctx2.currentTime);
+        o.stop(ctx2.currentTime + 0.35);
+        step++;
+      } catch(e) {}
+    }, 380);
+  } catch(e) {}
+}
+
+function stopBGM() {
+  bgmRunning = false;
+  if (bgmInterval) clearInterval(bgmInterval);
+}
+
+
+// ======================================================
+// 🌍 خريطة العالم
+// ======================================================
+const WORLD_REGIONS = [
+  {id:'egypt',    name:'مصر الفرعونية',  icon:'🏺', levels:'1-10',   minLvl:1,  reward:'ثيم ذهبي + 300 عملة',  rewardCoins:300, color:'#ffd700'},
+  {id:'japan',    name:'اليابان',         icon:'⛩️', levels:'11-20',  minLvl:11, reward:'بطاقات ساموراي + 400 عملة', rewardCoins:400, color:'#ff2d78'},
+  {id:'space',    name:'الفضاء الخارجي', icon:'🚀', levels:'21-30',  minLvl:21, reward:'ثيم كوني + 500 عملة',   rewardCoins:500, color:'#00eaff'},
+  {id:'amazon',   name:'غابة الأمازون',  icon:'🌿', levels:'31-40',  minLvl:31, reward:'بطاقات جنجل + 600 عملة', rewardCoins:600, color:'#00ff88'},
+  {id:'atlantis', name:'أتلانتس',         icon:'🌊', levels:'41-50',  minLvl:41, reward:'ثيم محيطي + 700 عملة',  rewardCoins:700, color:'#0066ff'},
+  {id:'volcano',  name:'جزيرة البراكين', icon:'🌋', levels:'51-60',  minLvl:51, reward:'بطاقات نارية + 800 عملة', rewardCoins:800, color:'#ff4400'},
+  {id:'arctic',   name:'القطب الشمالي',  icon:'❄️', levels:'61-70',  minLvl:61, reward:'ثيم جليدي + 900 عملة',  rewardCoins:900, color:'#aaddff'},
+  {id:'dragon',   name:'مملكة التنانين', icon:'🐉', levels:'71-80',  minLvl:71, reward:'بطاقات تنانين + 1000 عملة', rewardCoins:1000, color:'#aa00ff'},
+  {id:'heaven',   name:'السماء السابعة', icon:'☁️', levels:'81-90',  minLvl:81, reward:'ثيم سماوي + 1200 عملة', rewardCoins:1200, color:'#ffffff'},
+  {id:'legend',   name:'أرض الأساطير',  icon:'🌟', levels:'91-100', minLvl:91, reward:'لقب Legend + 2000 عملة', rewardCoins:2000, color:'#ffd700'},
+];
+
+function renderWorldMap() {
+  const el = document.getElementById('worldmap-content');
+  if (!el) return;
+  el.innerHTML = '';
+  const highest = state.highestLevel || 1;
+  WORLD_REGIONS.forEach(r => {
+    const unlocked = highest >= r.minLvl;
+    const completed = highest >= (r.minLvl + 10);
+    const current = unlocked && !completed;
+    // حساب progress
+    const start = r.minLvl, end = r.minLvl + 10;
+    const done = Object.keys(state.completedLevels||{}).filter(l => +l >= start && +l < end).length;
+    const pct = Math.round((done / 10) * 100);
+    const claimed = (state.claimedRegions||[]).includes(r.id);
+
+    const div = document.createElement('div');
+    div.className = 'region-card' + (!unlocked ? ' locked' : '') + (current ? ' current' : '');
+    div.innerHTML = `
+      ${current ? '<div class="unlock-badge">أنت هنا!</div>' : ''}
+      ${completed && !claimed ? '<div class="unlock-badge" style="background:var(--gold);color:#000">مكافأة!</div>' : ''}
+      <div class="region-header">
+        <span class="region-icon">${r.icon}</span>
+        <div>
+          <div class="region-name">${r.name}</div>
+          <div class="region-levels">المستويات ${r.levels} • ${unlocked ? done+'/10 مكتملة' : '🔒 مقفولة - العب حتى مستوى '+r.minLvl}</div>
+        </div>
+        ${unlocked ? `<div style="font-size:18px;font-weight:900;color:${r.color};font-family:Orbitron">${pct}%</div>` : ''}
+      </div>
+      ${unlocked ? `<div class="region-progress-bar"><div class="region-progress-fill" style="width:${pct}%;background:linear-gradient(90deg,${r.color}88,${r.color})"></div></div>` : ''}
+      <div class="region-reward">🎁 مكافأة المنطقة: ${r.reward}</div>
+      ${completed && !claimed ? `<button onclick="claimRegion('${r.id}',${r.rewardCoins})" style="margin-top:8px;padding:7px 16px;border:none;border-radius:10px;background:linear-gradient(135deg,var(--gold),#ff8800);color:#000;font-weight:900;cursor:pointer;font-family:Tajawal;font-size:13px">🎁 استلم المكافأة</button>` : ''}
+      ${claimed ? '<div style="margin-top:6px;font-size:12px;color:var(--gold)">✅ تم استلام المكافأة</div>' : ''}
+    `;
+    if (unlocked && !div.querySelector('button')) {
+      div.onclick = () => { selectedLevel = r.minLvl + done; showTab('play'); renderLevels(); };
+    }
+    el.appendChild(div);
+  });
+}
+
+function claimRegion(id, coins) {
+  if (!state.claimedRegions) state.claimedRegions = [];
+  if (state.claimedRegions.includes(id)) return;
+  state.claimedRegions.push(id);
+  state.coins += coins;
+  saveState(); updateHeader(); renderWorldMap();
+  toast('🎁 مكافأة المنطقة! +' + coins + ' عملة 🎉');
+  playSound('achievement');
+  launchConfetti();
+}
+
+// ======================================================
+// 🎴 السيزون
+// ======================================================
+const SEASONS = [
+  { name: 'سيزون الصيف 🌞', theme: 'fire', color: '#ff4400', endDate: new Date(new Date().getFullYear(), new Date().getMonth() + 1, 1) },
+  { name: 'سيزون الشتاء ❄️', theme: 'ocean', color: '#00eaff', endDate: new Date(new Date().getFullYear(), new Date().getMonth() + 2, 1) },
+];
+
+const SEASON_REWARDS = [
+  { xp: 0,    reward: 'بداية السيزون!',   icon: '🚀', coins: 50 },
+  { xp: 200,  reward: '100 عملة',          icon: '🪙', coins: 100 },
+  { xp: 500,  reward: 'ثيم نيون',          icon: '💚', coins: 0 },
+  { xp: 1000, reward: '250 عملة',          icon: '🪙', coins: 250 },
+  { xp: 2000, reward: 'إطار بطاقة ذهبي',  icon: '🃏', coins: 0 },
+  { xp: 3500, reward: '500 عملة',          icon: '🪙', coins: 500 },
+  { xp: 5000, reward: 'لقب حصري',         icon: '👑', coins: 0 },
+  { xp: 8000, reward: '1000 عملة',        icon: '🪙', coins: 1000 },
+  { xp: 12000,reward: 'ثيم السيزون الحصري', icon: '🌟', coins: 0 },
+  { xp: 15000,reward: 'لقب Legend + 2000 عملة', icon: '🌟', coins: 2000 },
+];
+
+function renderSeason() {
+  const season = SEASONS[0];
+  const xp = state.xp || 0;
+  const now = new Date();
+  const diff = season.endDate - now;
+  const days = Math.floor(diff / 86400000);
+  const hrs = Math.floor((diff % 86400000) / 3600000);
+
+  const hdr = document.getElementById('season-header-content');
+  if (hdr) hdr.innerHTML = `
+    <div class="season-header">
+      <div style="font-size:32px;margin-bottom:6px">${season.icon || '🌟'}</div>
+      <div class="season-title">${season.name}</div>
+      <div class="season-timer">ينتهي بعد ${days} يوم و ${hrs} ساعة</div>
+      <div style="margin-top:10px;font-size:13px;color:var(--accent2)">XP السيزون: <span style="font-weight:900;font-family:Orbitron">${xp}</span></div>
+    </div>`;
+
+  const track = document.getElementById('season-track');
+  if (!track) return;
+  track.innerHTML = '';
+  const claimedSeason = state.claimedSeason || [];
+  SEASON_REWARDS.forEach((r, i) => {
+    const unlocked = xp >= r.xp;
+    const claimed = claimedSeason.includes(i);
+    const available = unlocked && !claimed;
+    const div = document.createElement('div');
+    div.className = 'season-reward-row' + (claimed ? ' claimed' : '') + (available ? ' available' : '');
+    div.innerHTML = `
+      <div class="sr-xp">${r.xp} XP</div>
+      <div class="sr-icon">${r.icon}</div>
+      <div class="sr-reward">${r.reward}</div>
+      <div class="sr-status ${claimed?'done':available?'avail':'locked'}" ${available?`onclick="claimSeasonReward(${i},${r.coins})"`:''}>
+        ${claimed ? '✅ استُلم' : available ? '🎁 استلم' : '🔒'}
+      </div>`;
+    track.appendChild(div);
+  });
+}
+
+function claimSeasonReward(idx, coins) {
+  if (!state.claimedSeason) state.claimedSeason = [];
+  if (state.claimedSeason.includes(idx)) return;
+  state.claimedSeason.push(idx);
+  if (coins > 0) { state.coins += coins; toast('🎉 +' + coins + ' عملة!'); }
+  else toast('🎁 تم فتح ' + SEASON_REWARDS[idx].reward + '!');
+  saveState(); updateHeader(); renderSeason();
+  playSound('achievement');
+}
+
+// ======================================================
+// 🎪 التورنمنت
+// ======================================================
+const TOURNAMENT_PLAYERS = [
+  {name:'ZeyadKing', score:48200, prize:'🥇 5000 عملة'},
+  {name:'SaraLegend', score:41500, prize:'🥈 2000 عملة'},
+  {name:'OmarPro', score:38900, prize:'🥉 1000 عملة'},
+  {name:'NourStar', score:31200, prize:'🎖️ 500 عملة'},
+  {name:'AhmedX', score:28700, prize:'🎖️ 500 عملة'},
+  {name:'MayaFire', score:24100, prize:'🎖️ 200 عملة'},
+  {name:'KarimG', score:19800, prize:'🎖️ 200 عملة'},
+  {name:'LaraS', score:15300, prize:'—'},
+];
+
+let tournamentJoined = false;
+
+function renderTournament() {
+  // Timer
+  const now = new Date();
+  const nextMonday = new Date(now);
+  nextMonday.setDate(now.getDate() + (8 - now.getDay()) % 7 || 7);
+  nextMonday.setHours(0,0,0,0);
+  const diff = nextMonday - now;
+  const d = Math.floor(diff/86400000), h = Math.floor((diff%86400000)/3600000), m = Math.floor((diff%3600000)/60000);
+  const timerEl = document.getElementById('tournament-timer');
+  if (timerEl) timerEl.textContent = `ينتهي بعد: ${d}ي ${h}س ${m}د`;
+
+  const list = document.getElementById('tournament-list');
+  if (!list) return;
+
+  // إضافة اللاعب الحالي
+  let players = [...TOURNAMENT_PLAYERS];
+  if (tournamentJoined) {
+    const myScore = (state.xp || 0) * 100 + (state.coins || 0);
+    const myEntry = {name: state.name + ' (أنت)', score: myScore, prize: '—', isMe: true};
+    players.push(myEntry);
+    players.sort((a,b) => b.score - a.score);
+  }
+
+  list.innerHTML = '';
+  players.slice(0,10).forEach((p, i) => {
+    const medals = ['🥇','🥈','🥉'];
+    const div = document.createElement('div');
+    div.className = 'tournament-entry' + (p.isMe ? ' me' : '');
+    div.innerHTML = `
+      <div class="te-rank">${medals[i] || (i+1)}</div>
+      <div class="te-name">${p.name}</div>
+      <div class="te-score">${p.score.toLocaleString()}</div>
+      <div class="te-prize">${p.prize || '—'}</div>`;
+    list.appendChild(div);
+  });
+}
+
+function joinTournament() {
+  if (tournamentJoined) return toast('أنت مشترك بالفعل في التورنمنت!');
+  tournamentJoined = true;
+  toast('🎪 انضممت للتورنمنت! العب وحسّن ترتيبك!');
+  playSound('achievement');
+  renderTournament();
+}
+
+function updateTournamentTimer() {
+  renderTournament();
+}
+
+// ======================================================
+// 🤖 الذكاء الاصطناعي
+// ======================================================
+let aiDifficulty = 'easy';
+let aiData = { wins: 0, losses: 0, aiLevel: 1, patterns: [] };
+
+function loadAiData() {
+  const raw = localStorage.getItem('memgame_ai_' + (state.name||'guest'));
+  if (raw) aiData = JSON.parse(raw);
+}
+
+function saveAiData() {
+  localStorage.setItem('memgame_ai_' + (state.name||'guest'), JSON.stringify(aiData));
+}
+
+function setAiDiff(diff, btn) {
+  aiDifficulty = diff;
+  document.querySelectorAll('.diff-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  updateAiAnalysis();
+}
+
+function updateAiStats() {
+  const total = aiData.wins + aiData.losses;
+  document.getElementById('ai-wins').textContent = aiData.wins;
+  document.getElementById('ai-losses').textContent = aiData.losses;
+  document.getElementById('ai-level-disp').textContent = aiData.aiLevel;
+  document.getElementById('ai-winrate').textContent = total > 0 ? Math.round((aiData.wins/total)*100)+'%' : '0%';
+}
+
+function updateAiAnalysis() {
+  const el = document.getElementById('ai-analysis-text');
+  if (!el) return;
+  const total = aiData.wins + aiData.losses;
+  if (total === 0) { el.textContent = 'العب جولة عشان الذكاء يحللك...'; return; }
+  const wr = total > 0 ? (aiData.wins/total)*100 : 0;
+  const msgs = [];
+  if (wr > 70) msgs.push('🔥 أنت قوي جداً! الذكاء رفع مستواه لـ ' + aiData.aiLevel);
+  else if (wr > 50) msgs.push('😊 أداؤك كويس، بس الذكاء بيتعلم من أخطاءك');
+  else if (wr > 30) msgs.push('😤 الذكاء بيكسب كتير - ركز على تذكر مواقع البطاقات أول ما تتقلب');
+  else msgs.push('💡 نصيحة: لما بطاقة تتقلب اول مرة وما لقتش زوجها، اتذكر مكانها كويس');
+  if (aiData.patterns.includes('slow')) msgs.push('⏰ الذكاء لاحظ إنك بطيء شوية في القرار');
+  if (aiData.patterns.includes('random')) msgs.push('🎲 الذكاء لاحظ إنك بتختار عشوائي - حاول تكون أكتر تركيز');
+  el.textContent = msgs.join(' | ');
+}
+
+function startAiGame() {
+  // ابدأ لعبة pvp ضد الذكاء
+  selectedMode = 'pvp';
+  showTab('play');
+  renderModes();
+  toast('🤖 الذكاء الاصطناعي جاهز! العب 1v1 ضده في وضع pvp');
+  // بعد 1 ثانية ابدأ
+  setTimeout(() => {
+    startGame();
+    // بعد بدء اللعبة، فعّل الذكاء
+    setTimeout(() => runAiTurn(), 2000);
+  }, 500);
+}
+
+// منطق الذكاء الاصطناعي
+let aiMemory = {}; // الذكاء يتذكر البطاقات
+let aiTurnActive = false;
+
+function runAiTurn() {
+  if (gameState.pvpTurn !== 2) return; // دور الذكاء هو 2
+  if (aiTurnActive) return;
+  aiTurnActive = true;
+
+  const delay = aiDifficulty === 'easy' ? 1800 :
+                aiDifficulty === 'medium' ? 1200 :
+                aiDifficulty === 'hard' ? 700 : 400;
+
+  setTimeout(() => {
+    if (!gameState || gameState.matched >= gameState.pairs) { aiTurnActive = false; return; }
+    const unmatched = gameState.cards.map((c,i) => ({...c, idx:i})).filter(c => !c.matched);
+    if (unmatched.length < 2) { aiTurnActive = false; return; }
+
+    let choice1 = -1, choice2 = -1;
+
+    // الذكاء يبحث في ذاكرته عن أزواج معروفة
+    if (aiDifficulty !== 'easy') {
+      const known = Object.entries(aiMemory);
+      for (let [emoji, idxs] of known) {
+        const validIdxs = idxs.filter(i => gameState.cards[i] && !gameState.cards[i].matched);
+        if (validIdxs.length >= 2) { choice1 = validIdxs[0]; choice2 = validIdxs[1]; break; }
+      }
+    }
+
+    // لو ما لقاش، يختار عشوائي
+    if (choice1 === -1) {
+      const shuffled = [...unmatched].sort(() => Math.random() - 0.5);
+      choice1 = shuffled[0].idx;
+      // الذكاء الصعب يحاول يطابق
+      if (aiDifficulty === 'hard' || aiDifficulty === 'legend') {
+        const match = unmatched.find(c => c.idx !== choice1 && c.emoji === gameState.cards[choice1].emoji);
+        choice2 = match ? match.idx : shuffled[1].idx;
+      } else {
+        choice2 = shuffled[1].idx;
+      }
+    }
+
+    // تسجيل في ذاكرة الذكاء
+    const e1 = gameState.cards[choice1]?.emoji;
+    if (e1) {
+      if (!aiMemory[e1]) aiMemory[e1] = [];
+      if (!aiMemory[e1].includes(choice1)) aiMemory[e1].push(choice1);
+    }
+
+    flipCard(choice1);
+    setTimeout(() => {
+      if (!gameState || gameState.matched >= gameState.pairs) { aiTurnActive = false; return; }
+      const e2 = gameState.cards[choice2]?.emoji;
+      if (e2) {
+        if (!aiMemory[e2]) aiMemory[e2] = [];
+        if (!aiMemory[e2].includes(choice2)) aiMemory[e2].push(choice2);
+      }
+      flipCard(choice2);
+      aiTurnActive = false;
+      // بعد الحركة، تحقق لو الدور للذكاء تاني
+      setTimeout(() => {
+        if (gameState && gameState.pvpTurn === 2 && gameState.matched < gameState.pairs) {
+          runAiTurn();
+        }
+      }, 1000);
+    }, delay);
+  }, delay);
+}
+
+// hook على switchPvpTurn عشان الذكاء يلعب تلقائي
+const _origSwitchPvpTurn = switchPvpTurn;
+// override switchPvpTurn
+function switchPvpTurn() {
+  gameState.pvpTurn = gameState.pvpTurn === 1 ? 2 : 1;
+  document.getElementById('pvp-p1-bar').classList.toggle('active-turn', gameState.pvpTurn === 1);
+  document.getElementById('pvp-p2-bar').classList.toggle('active-turn', gameState.pvpTurn === 2);
+  if (gameState.pvpTurn === 2 && gameState.mode === 'pvp') {
+    document.getElementById('pvp-p2-name').textContent = '🤖 الذكاء';
+    toast('🤖 دور الذكاء الاصطناعي...');
+    setTimeout(() => runAiTurn(), 800);
+  } else {
+    toast('🎮 دورك أنت!');
+  }
+}
+
+// بعد الفوز، حدّث بيانات الذكاء
+const _origWinGame = winGame;
+
+// ======================================================
+// 💡 التلميح الذكي
+// ======================================================
+let hintTimeout;
+let moveHistory = [];
+
+function showSmartHint(msg) {
+  const el = document.getElementById('smart-hint');
+  if (!el) return;
+  el.textContent = '💡 ' + msg;
+  el.classList.add('show');
+  clearTimeout(hintTimeout);
+  hintTimeout = setTimeout(() => el.classList.remove('show'), 3500);
+}
+
+function analyzeAndHint() {
+  if (!gameState || !gameState.cards) return;
+  const errors = gameState.errors || 0;
+  const moves = gameState.moves || 0;
+  const combo = gameState.combo || 0;
+  const matched = gameState.matched || 0;
+  const pairs = gameState.pairs || 1;
+  const progress = matched / pairs;
+
+  if (errors >= 5 && moves <= 10) showSmartHint('ركّز أكتر! لازم تتذكر مكان البطاقات بعد ما تتقلب');
+  else if (combo >= 3) showSmartHint('رائع! كومبو ' + combo + '! فضل كده!');
+  else if (progress > 0.8) showSmartHint('تقريباً خلصت! ' + (pairs - matched) + ' أزواج باقية');
+  else if (errors > moves * 0.6 && moves > 5) showSmartHint('نصيحة: اقلب بطاقة وافتكر مكانها قبل ما تدور على زوجها');
+}
+
+// ======================================================
+// تحديث renderAll
+// ======================================================
+// ======= UTILS =======
+function shuffleArr(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// Click outside theme panel to close
+document.addEventListener('click', (e) => {
+  const panel = document.getElementById('theme-panel');
+  if (panel && !panel.contains(e.target) && !e.target.closest('.icon-btn')) {
+    panel.style.display = 'none';
+  }
+});
+
+// Start particles immediately
+startParticles();
+</script>
+</body>
+</html>
